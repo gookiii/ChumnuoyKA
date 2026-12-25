@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Trading playground</title>
+<meta name="claude:search" content="An interactive beginner course on ICT / smart money trading ideas. Animated candlestick lessons, each with a quiz question, cover candles, drawing lines, liquidity, structure shift, FVG, IFVG, order blocks, Power of 3, CRT, OTE, key opens, ICT versus SMC and full trades. Also has line-drawing practice on random charts, a tap-the-candle game, session times in the viewer's own time zone a trade size calculator and a losing-streak simulator. A second ICT tab covers draw on liquidity, Judas swing, silver bullet, SMT and the 2022 model, with kill zone times. A third tab explains a CRT + TBS chart indicator: its steps, status words and settings. Sunny yellow look.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1808);--sun:light-dark(#ffcf33,#3a3006);--card:light-dark(#fff,#1b1808);--ink:light-dark(#221c05,#fdf3cf);--soft:light-dark(#5d5535,#cfc393);--line:light-dark(#e6dfc4,#4b421a);--up:light-dark(#0a8f7a,#3fd0b5);--down:light-dark(#d8412f,#ff7f6b);--pale:light-dark(#fff6d6,#2a2309)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button{font-family:Fredoka,Nunito,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(27px,3.6vw,38px)}h3{font-size:21px}
+p{margin:0;max-width:66ch}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.sun{background:var(--sun)}.pale{background:var(--pale)}
+button{font-size:16px;min-height:44px;padding:8px 18px;border-radius:22px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.go,button[aria-pressed=true],button[aria-current=true]{background:var(--ink);color:var(--card)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--down);outline-offset:2px}
+.scroll{overflow-x:auto}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+svg.ch{display:block;width:100%;height:clamp(270px,42vw,400px)}
+svg text{font:700 14px Nunito,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body class="t-all">
+
+<style>
+#pick{display:flex;gap:8px;padding:4px 4px 12px;margin:18px -4px 4px}
+#pick button{flex:none;font-size:15px;padding:6px 14px}
+#stage{background:var(--card);border-radius:22px;padding:clamp(14px,2.4vw,28px);display:grid;gap:16px}
+#say{font-size:clamp(18px,2.2vw,21px);line-height:1.45;min-height:4.4em;max-width:62ch}
+#dots{display:flex;gap:6px;margin-left:auto}#dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}#dots i.on{background:var(--ink)}
+.kid{color:var(--soft)}
+</style>
+<header class="band sun" id="learn"><div class="in">
+<style>#tabs{display:flex;gap:10px;margin-bottom:22px}#tabs button{font-size:18px;min-width:110px}.t-all [data-g]:not([data-g=all]),.t-ict [data-g]:not([data-g=ict]),.t-my [data-g]:not([data-g=my]){display:none}#tabs{flex-wrap:wrap}#dash{justify-self:start;background:var(--ink);color:var(--card);border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px}#dash[hidden]{display:none}</style>
+<div id="tabs" role="group" aria-label="Choose a part"><button data-t="all" aria-pressed="true">Lessons</button><button data-t="ict" aria-pressed="false">ICT</button><button data-t="my" aria-pressed="false">My indicator</button></div>
+<h1 id="h1">Trading playground</h1>
+<p id="intro" style="margin-top:10px">Watch the price move, one small step at a time. Press Next when you understand.</p>
+<nav class="scroll" id="pick" aria-label="Lessons"></nav>
+<div id="stage">
+ <div><h2 id="ttl" style="font-size:clamp(23px,3vw,30px)">What is a candle?</h2><p class="kid" id="kid" style="margin-top:6px"></p></div>
+ <svg class="ch" id="main" role="img" aria-label="Animated candle chart"></svg>
+ <div id="dash" hidden></div>
+ <p id="say" aria-live="polite"></p>
+ <div class="row"><button id="back">Back</button><button id="next" class="go">Next</button><button id="auto" aria-pressed="false">Auto play</button><button id="again">Replay</button><button id="slow" aria-pressed="false">Slow</button><span id="dots" aria-hidden="true"></span></div>
+</div>
+<p style="margin-top:12px;font-size:15px">All charts are made-up examples. Green candle means up, red means down.</p>
+</div></header>
+
+<style>
+#two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(24px,4vw,56px)}
+.opts{display:grid;gap:10px;margin-top:16px}.opts button{text-align:left;border-radius:14px;font-family:inherit;font-weight:700;line-height:1.35;padding:10px 16px}
+.opts .ok{background:var(--up);border-color:var(--up);color:var(--card);opacity:1}.opts .no{border-color:var(--down);color:var(--down);opacity:1}
+#why{margin-top:12px;min-height:3em}
+#two ul{margin:12px 0 0;padding-left:20px}#two li{margin-bottom:8px}
+</style>
+<section class="band"><div class="in" id="two">
+<div><h2>Quick check</h2><p id="q" style="margin-top:12px;font-weight:700"></p><div class="opts" id="opts"></div><p id="why" aria-live="polite"></p></div>
+<div><h2>Remember this</h2><ul id="rem"></ul><p id="prog" class="kid" style="margin-top:14px"></p></div>
+</div></section>
+
+<style>
+#cmp{border-collapse:collapse;width:100%;margin-top:20px}#cmp th,#cmp td{text-align:left;vertical-align:top;padding:12px 12px 12px 0;border-top:2px solid var(--line);overflow-wrap:break-word}
+#cmp thead th{border:0;font:600 clamp(20px,3vw,28px)/1 Fredoka,sans-serif}#cmp{table-layout:fixed}
+@media(max-width:600px){#cmp{font-size:14px}#cmp th,#cmp td{padding-right:8px}}
+</style>
+<section class="band pale" id="draw" data-g="all"><div class="in">
+<h2>Practice: draw the lines yourself</h2>
+<p style="margin-top:10px">Tap every mountain top and every valley bottom. If you are right, the line draws itself. The charts are made up and never run out.</p>
+<div style="background:var(--card);border-radius:22px;padding:clamp(12px,2vw,24px);margin-top:18px">
+<div class="scroll"><svg class="ch" id="pr" role="group" aria-label="Practice chart, choose tops and bottoms" style="min-width:600px"></svg></div>
+<p id="pmsg" aria-live="polite" style="min-height:3.2em;margin:10px 0"></p>
+<div class="row"><button id="pnew" class="go">New chart</button><button id="pshow">Show me</button><span id="pn"></span></div></div>
+<h3 style="margin-top:36px;font-size:26px">Which candle do I click?</h3>
+<dl class="words">
+<div><dt>High or low line</dt><dd>Click the tip of the wick. Pull the line to the right.</dd></div>
+<div><dt>FVG box, going up</dt><dd>Find the big candle. Start at the top wick of the candle before it. End at the bottom wick of the candle after it. If those wicks touch, there is no gap.</dd></div>
+<div><dt>Order block box, going up</dt><dd>Find the strong rise. Take the last red candle before it. Draw from its high to its low.</dd></div>
+<div><dt>OTE (Fibonacci tool), going up</dt><dd>Click the bottom of the move first, then pull to the top. Look at the 62% to 79% area.</dd></div>
+<div><dt>Key open line</dt><dd>Find the candle at that time, for example midnight in New York. Use its opening price.</dd></div>
+<div><dt>CRT box</dt><dd>Take one finished big candle. Draw one line at its high and one at its low.</dd></div>
+</dl>
+<h3 style="margin-top:36px;font-size:26px">Which chart first?</h3>
+<ol style="font-size:18px;padding-left:24px;margin:12px 0 0"><li>Daily chart: draw the high and the low of yesterday.</li><li>1-hour chart: draw the nearest top and the nearest bottom.</li><li>5-minute chart: draw nothing yet. Wait until price reaches one of your lines, then look for a shift and a gap.</li></ol>
+</div></section>
+<section class="band" id="compare" data-g="all"><div class="in"><h2>ICT, SMC and CRT tell the same story</h2>
+<p style="margin-top:10px">Stops are taken, price turns, then price runs. Only the names and tools change.</p>
+<table id="cmp"><thead><tr><th scope="col" style="font:700 15px Nunito,sans-serif">What happens</th><th scope="col">ICT</th><th scope="col">SMC</th><th scope="col">CRT</th></tr></thead><tbody>
+<tr><th scope="row">Stops are taken</th><td>Sweep</td><td>Grab</td><td>Candle 2 pokes out</td></tr>
+<tr><th scope="row">First sign of a turn</th><td>MSS</td><td>CHoCH</td><td>Candle 2 closes back inside</td></tr>
+<tr><th scope="row">Skipped space</th><td>FVG</td><td>FVG or imbalance</td><td>Look on a small chart</td></tr>
+<tr><th scope="row">A good price</th><td>OTE</td><td>Order block in the cheap half</td><td>Near the poked side</td></tr>
+<tr><th scope="row">Time of day</th><td>Very important</td><td>Often less important</td><td>Big candle open and close</td></tr>
+<tr><th scope="row">For a beginner</th><td>Most to learn</td><td>Medium</td><td>Fewest rules</td></tr>
+</tbody></table>
+<p style="margin-top:18px">None of them is proven to be the best. Fewer rules are easier to learn, but that does not make them win more often.</p></div></section>
+
+<style>
+#gbox{background:var(--card);border-radius:22px;padding:clamp(12px,2vw,24px);margin-top:18px}
+#gmsg{min-height:3.2em;margin:10px 0}
+svg .hit{cursor:pointer;fill:transparent}svg .hit:hover{fill:var(--ink);fill-opacity:.08}
+</style>
+<section class="band sun" id="play" data-g="all"><div class="in">
+<h2>Game: tap the right candle</h2>
+<p style="margin-top:10px">These charts are the lessons turned upside down, so you also learn the sell side.</p>
+<div id="gbox"><h3 id="gq"></h3><svg class="ch" id="game" role="group" aria-label="Game chart, choose a candle"></svg><p id="gmsg" aria-live="polite"></p>
+<div class="row"><button id="gnext" class="go">Next chart</button><button id="ghint">Show answer</button><span id="gs"></span></div></div>
+</div></section>
+
+<style>
+#tm{display:grid;margin-top:20px}
+#tm div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 18px;padding:14px 0;border-top:2px solid var(--line);align-items:center}
+#tm b{font:600 clamp(22px,3vw,30px)/1.1 Fredoka,sans-serif;text-align:right}#tm span{color:var(--soft);font-size:15px}#tm span:last-child{text-align:right}
+#tm .nx b{color:var(--down)}
+</style>
+<section class="band" id="times" data-g="all"><div class="in">
+<h2>Key opens on your own clock</h2>
+<p id="tz" style="margin-top:10px"></p><div id="tm"></div>
+<p class="kid" style="margin-top:14px">Traders watch these New York times. Your times move by one hour when New York changes its clocks in March and November. Most markets close at the weekend.</p>
+</div></section>
+
+<style>
+#bars{display:flex;align-items:flex-end;gap:clamp(4px,1vw,12px);height:210px;margin:22px 0 6px}
+#bars div{flex:1;background:var(--up);border-radius:8px 8px 0 0;transition:height .3s;position:relative}
+#bars span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-weight:700;font-size:14px}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+#res{font:600 clamp(20px,2.8vw,28px)/1.25 Fredoka,sans-serif;margin-top:18px;max-width:34ch}
+</style>
+<section class="band pale" id="risk" data-g="all"><div class="in">
+<h2>Why small bets keep you in the game</h2>
+<p style="margin-top:10px">Start with $100 of pretend money and lose 10 trades in a row. It happens. Move the slider to change how much you risk each time.</p>
+<label for="rk" style="display:block;margin-top:18px;font-weight:700">Risk on each trade: <output id="ro" for="rk">2%</output></label>
+<input type="range" id="rk" min="1" max="25" value="2">
+<div id="bars" aria-hidden="true"></div><p class="kid">Money left after each loss, from start to loss 10</p>
+<p id="res" aria-live="polite"></p>
+<style>#calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:16px;margin-top:16px}#calc label{font-weight:700}#calc input{display:block;width:100%;height:48px;margin-top:6px;padding:0 14px;font:700 18px Nunito,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:14px}#sz{font:600 clamp(20px,2.8vw,28px)/1.25 Fredoka,sans-serif;margin:18px 0 8px}</style>
+<h2 style="margin-top:clamp(36px,5vw,60px)">How big should the trade be?</h2>
+<p style="margin-top:10px">Choose what you can lose first. The size comes last.</p>
+<div id="calc"><label>Account money ($)<input id="ac" type="number" inputmode="decimal" min="0" step="any" value="1000"></label><label>Risk (%)<input id="rp" type="number" inputmode="decimal" min="0" max="100" step="any" value="1"></label><label>Entry price<input id="en" type="number" inputmode="decimal" min="0" step="any" value="47"></label><label>Stop price<input id="sp" type="number" inputmode="decimal" min="0" step="any" value="45"></label></div>
+<p id="sz" aria-live="polite"></p><p class="kid">This works when one unit gains or loses $1 for each $1 the price moves, like a share. Forex lots, gold and futures contracts have their own point values, so check them with your broker. Costs and price jumps can make the loss bigger.</p>
+</div></section>
+
+<style>
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 48px;margin:22px 0 0}
+.words dt{font:600 20px/1.2 Fredoka,sans-serif}.words dd{margin:4px 0 0}
+#chk{margin:18px 0 0;padding-left:24px;font-size:18px}#chk li{margin-bottom:10px;max-width:62ch}
+</style>
+<section class="band" data-g="all"><div class="in"><h2>More words you will hear</h2>
+<dl class="words">
+<div><dt>Displacement</dt><dd>A strong, fast run with big candles. It often leaves a gap behind.</dd></div>
+<div><dt>Break of structure (BOS)</dt><dd>Price breaks the last high while already going up. The walk upstairs continues.</dd></div>
+<div><dt>Breaker block</dt><dd>An order block that failed. Like an IFVG, its job flips: old floor, new ceiling.</dd></div>
+<div><dt>SMT divergence</dt><dd>Two markets usually move like best friends. One makes a new low, the other does not. Something may be changing.</dd></div>
+<div><dt>Kill zone</dt><dd>The busy hours, mostly the London and New York mornings.</dd></div>
+<div><dt>R</dt><dd>One R is the money you planned to risk. Winning 2R means winning twice your risk.</dd></div>
+</dl></div></section>
+
+<style>
+#kz{display:grid;margin-top:20px}#kz div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 18px;padding:14px 10px;border-top:2px solid var(--line);align-items:center}
+#kz b{font:600 clamp(18px,2.6vw,26px)/1.15 Fredoka,sans-serif;text-align:right}#kz span{color:var(--soft);font-size:15px}#kz span:last-child{text-align:right}
+#kz .now{background:var(--sun);border-radius:14px}#kz .now span{color:var(--ink)}
+#path{margin:20px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px 36px}#path b{display:block;font:600 21px/1.2 Fredoka,sans-serif;margin-bottom:4px}
+#fair a{color:inherit;font-weight:700}#fair p+p{margin-top:12px}
+</style>
+<section class="band sun" data-g="ict" id="zones"><div class="in" style="background:var(--card);border-radius:22px;padding:clamp(18px,3vw,36px)">
+<h2>ICT hours on your own clock</h2><p style="margin-top:10px">ICT cares about when, not only where. Kill zones are the busy hours. A silver bullet is a single hour inside the day. You only need one of them.</p>
+<div id="kz"></div>
+<p class="kid" style="margin-top:14px">Teachers give slightly different hours. These are common ones, set in New York time and changed to yours. There are also "macros": tiny windows of about 20 minutes, such as 9:50 to 10:10 in New York. Skip macros while you are new.</p></div></section>
+<section class="band" data-g="ict"><div class="in"><h2>ICT words, made simple</h2><dl class="words">
+<div><dt>Draw on liquidity</dt><dd>The magnet. It is the candy pile that price may go to next.</dd></div>
+<div><dt>Daily bias</dt><dd>Your best guess for today: up, down, or "I do not know". The last answer is fine. It means no trade.</dd></div>
+<div><dt>Buy-side and sell-side</dt><dd>Buy-side liquidity sits above old highs. Sell-side liquidity sits below old lows.</dd></div>
+<div><dt>PDH and PDL</dt><dd>Previous day high and previous day low. They are two of the first lines to draw.</dd></div>
+<div><dt>Judas swing</dt><dd>The early fake move. It goes the wrong way first, then turns.</dd></div>
+<div><dt>PD array</dt><dd>A family name for places on the chart: order blocks, FVGs, inverse FVGs and breakers. It is not one more pattern.</dd></div>
+<div><dt>Dealing range</dt><dd>The space from one swing low to one swing high. Cut it in half: cheap below, expensive above.</dd></div>
+<div><dt>Consequent encroachment (CE)</dt><dd>A long name for the middle line of a gap.</dd></div>
+</dl></div></section>
+<section class="band pale" data-g="ict"><div class="in"><h2>Learn ICT in this order</h2><ol id="path">
+<li><b>First: the map</b>Draw the previous day high and low. Ask which one price may visit.</li>
+<li><b>Second: the clock</b>Pick one kill zone that fits your life. Watch only that one.</li>
+<li><b>Third: the turn</b>Wait for a sweep, then a structure shift with fast candles.</li>
+<li><b>Fourth: the entry</b>Use the gap that the fast move left. Put the stop past the sweep.</li>
+<li><b>Fifth: the diary</b>Do the same thing 50 times on a demo account and write down every result.</li>
+<li><b>Leave for later</b>Macros, breakers, SMT and new model names. They add noise at the start.</li></ol></div></section>
+<section class="band" data-g="ict" id="fair"><div class="in"><h2>Be fair about ICT</h2>
+<div style="margin-top:14px"><p>ICT is Michael J. Huddleston and his method. His lessons were once paid and are now <a href="https://whop.com/blog/the-inner-circle-trader-review.md">free on YouTube</a>, so be careful with anyone who sells you "secret ICT".</p>
+<p>People disagree about him. Many students like the lessons. <a href="https://phidiaspropfirm.com/education/is-ict-legit">Critics say</a> he has no verified trading record. That critic sells trading accounts, so it has its own interests too.</p>
+<p>ICT says a computer program moves price to candy piles on purpose. Nobody has proved this. You can use the patterns as a way to read a chart without believing that story.</p></div></div></section>
+
+<style>
+#sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px 40px;margin-top:20px;align-items:start}
+#sb p{font-weight:700;margin:14px 0 8px}#sb p:first-child{margin-top:0}#sb button{font-size:14px;padding:6px 12px;margin:0 6px 8px 0;border-radius:12px}
+#sx{background:var(--card);border-radius:22px;padding:clamp(18px,3vw,30px);position:sticky;top:16px}#sx h3{font-size:26px;margin-bottom:12px}#sx p+p{margin-top:12px}
+@media(max-width:720px){#sx{order:-1;top:8px;z-index:2;border:2px solid var(--ink)}}
+#care{margin:18px 0 0;padding-left:24px;font-size:18px}#care li{margin-bottom:18px;max-width:64ch}#care b{display:block;font:600 21px/1.25 Fredoka,sans-serif;margin-bottom:4px}
+</style>
+<section class="band sun" data-g="my" id="status"><div class="in"><h2>What is the dashboard telling me?</h2><p style="margin-top:10px">Tap the word you see on your chart.</p>
+<div id="sts"><div id="sb"></div><div id="sx" aria-live="polite"><h3 id="sn"></h3><p id="sm"></p><p><b>What to do:</b> <span id="sd"></span></p></div></div></div></section>
+<section class="band" data-g="my" id="be-careful"><div class="in"><h2>Be careful: the win rate can look too good</h2><ol id="care">
+<li><b>Some losing trades are not counted</b>If price touches your entry but the candle closes on the wrong side, the indicator does not count a trade. If you had a waiting (limit) order there, you are already in. The lesson "Not counted" shows this.</li>
+<li><b>Your entry price can be different</b>The BUY or SELL alert comes after the candle closes. By then price may have moved away. The statistics still use the perfect price and leave out costs.</li>
+<li><b>Buy and sell do not match</b>A sell enters at the near side of the Model #1 candle. A buy enters at the far side. If that candle also made the lowest low, entry and stop are the same price, so the buy is rejected with the default settings. Ask the person who wrote the code if this is on purpose.</li>
+</ol><p><b>How to check it fairly:</b> write down 50 signals in a row on a demo account, with your real entry price and costs. Compare your own numbers with the dashboard.</p></div></section>
+<section class="band pale" data-g="my"><div class="in"><h2>Settings: what to touch and what to leave</h2><dl class="words">
+<div><dt>CRT Timeframe: 240</dt><dd>Leave it. 240 minutes is one 4-hour candle. This is the big box.</dd></div>
+<div><dt>Require M15 Chart: on</dt><dd>Leave it on. Open the indicator on the 15-minute chart, or it will say "USE M15".</dd></div>
+<div><dt>Swing Pivot Length: 2</dt><dd>Leave it. It is the same rule you learned: compare with two candles on each side.</dd></div>
+<div><dt>TBS Level: Body or Wick</dt><dd>Body asks price to come back further, so it is stricter. Keep Body while learning.</dd></div>
+<div><dt>Model #1 Entry: Wick or Body</dt><dd>For a buy, Wick is a lower entry with a tighter stop, and it is reached less often. Body is a little higher and easier to reach.</dd></div>
+<div><dt>Timeouts: 16 candles</dt><dd>16 candles of 15 minutes is 4 hours. After that the setup is too old.</dd></div>
+<div><dt>Minimum RR: 3</dt><dd>The reward must be at least 3 times the risk. The code does not allow less. Expect to lose often: if each win makes 3 times each loss, you need about 1 win for every 3 losses to break even, before costs.</dd></div>
+<div><dt>SL Buffer: 0 ticks</dt><dd>This is extra space past the wick. At 0, a tiny extra poke can stop you out. More space also makes the RR smaller, so test it on demo.</dd></div>
+<div><dt>Break Even: 1R</dt><dd>When price moves as far as your risk, the stop moves to the entry. It protects you, but some trades close at zero before they run.</dd></div>
+<div><dt>Telegram Chat ID</dt><dd>Only needed for phone alerts. Never share your Telegram bot token or your alert link with anyone.</dd></div>
+</dl></div></section>
+
+<footer class="band sun"><div class="in"><h2>Before every practice trade, ask</h2>
+<ol id="chk"><li>Which candy pile was just taken, and which one is next?</li><li>Did a candle close past the last high or low?</li><li>Am I buying in the cheap half, or selling in the expensive half?</li><li>Where am I wrong? Put the stop there first.</li><li>If I lose, is it 1% or less of my account?</li></ol>
+<p style="margin-top:18px"><b>Please be careful.</b> These patterns look clear in the past and are much harder live. There is little independent proof that they beat the market, and most short-term retail traders lose money. Practise on a demo account. This page is for learning, not financial advice.</p>
+<p style="margin-top:14px"><a href="#learn" style="color:inherit;font-weight:700">Back to the lessons</a></p></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// candles: [open, high, low, close]. marks: s = step it appears, to = last step shown
+const box=(s,a,b,lo,hi,l,k,o)=>({t:'box',s,a,b,lo,hi,l,k,...o}),line=(s,a,y,l,k,o)=>({t:'line',s,a,y,l,k,...o}),tag=(s,x,y,l,o)=>({t:'tag',s,x,y,l,...o});
+const base=[[68,80,66,72],[72,73,58,60],[60,62,45,48],[48,58,47,56],[56,59,51,53],[53,57,49,55],[55,56,46,47],[47,48,34,40],[40,44,38,43],[43,63,42,62],[62,70,53,68],[68,70,59,60],[60,61,45,52]];
+const plan=[line(0,0,80,'Old high','ink',{to:3}),line(0,2,45,'Old low','ink',{to:3}),tag(1,7,34,'Sweep',{d:1}),tag(2,8.3,63,'Shift'),box(3,8,12,44,53,'','up'),line(4,11,80,'Target','up'),line(4,11,47,'Entry','ink'),line(4,11,33,'Stop','down')];
+const L=[
+{id:'candle',n:'Candles',t:'What is a candle?',kid:'A candle is a tiny story about where price travelled.',slots:3,c:[[30,85,15,70],[70,80,20,35],[35,78,28,40]],
+ st:[[3,'Each shape is one candle. It shows one slice of time, for example 5 minutes. The thick part is the body. The thin lines are wicks.'],[3,'Look at the first candle. It opened low and closed higher, so it is green. The wicks show the highest and lowest price it touched.'],[3,'The second candle is red. It opened high and closed lower. Sellers were stronger in that time.'],[3,'The third has a long wick on top. Price climbed up, then got pushed back down. The wick says: tried, but could not stay.']],
+ m:[tag(1,0,85,'High',{r:1,to:1}),tag(1,0,70,'Close',{r:1,to:1}),tag(1,0,30,'Open',{r:1,to:1}),tag(1,0,15,'Low',{r:1,to:1}),tag(2,1,70,'Open',{r:1,to:2}),tag(2,1,35,'Close',{r:1,to:2}),tag(3,2,78,'Pushed back')],
+ r:['Body: from open to close.','Wick: how far price reached before coming back.','Green closed higher. Red closed lower.'],
+ q:['A candle opens at 10 and closes at 15. What colour is it here?',['Green','Red','It depends on the wick'],0,'It closed higher than it opened, so it is green. Wicks do not change the colour.']},
+{id:'draw-lines',n:'Draw lines',t:'Where do I draw my lines?',kid:'Look at the mountains, not at every stone. Find the tops and the bottoms.',slots:26,
+ c:[[50,57.5,49,56],[56,63.5,55,62],[62,73,61,68],[68,69,62,63],[63,64,55.5,57],[57,61,56,60],[60,60.5,51.5,53],[53,54,44.5,46],[46,47,36,42],[42,49,41,48],[48,54.5,47,53],[53,55,49.5,51],[51,59,50.5,58],[58,66,57,65],[65,71.5,64,70],[70,84,69,76],[76,77,67.5,69],[69,70,61.5,63],[63,67.5,62,66],[66,66.5,56.5,58],[58,59,51.5,53],[53,54,44,49],[49,56,48,55],[55,61,54,60],[60,62,57,58],[58,63.5,56.5,62]],
+ st:[[26,'So many candles! Do not look at them all. Start at the right side, where price is now. Then move your eyes slowly to the left.'],[26,'Find a mountain top. Its wick is higher than the two candles on its left and the two candles on its right.'],[26,'Find a valley bottom. Its wick is lower than the two candles on its left and the two on its right.'],[26,'Click on the tip of the wick and draw a flat line to the right. Do this for the nearest top and the nearest bottom.'],[26,'Look at this older top. Price has already crossed its line, so its candy is gone. Erase it.'],[26,'Finished! Two to four lines are enough. The top line is a ceiling, the bottom line is a floor. Now wait until price reaches one of them.']],
+ m:[tag(0,24.6,63.5,'Now',{to:0}),tag(1,2,73,'Top',{to:2}),tag(1,15,84,'Top',{to:2}),tag(2,8,36,'Bottom',{d:1,to:2}),tag(2,21,44,'Bottom',{d:1,to:2}),line(3,15,84,'Ceiling','ink'),line(3,21,44,'Floor','ink'),line(4,2,73,'','down',{b:15,to:4}),tag(4,2.4,73,'Erase',{to:4})],
+ r:['Start at the right side and look left.','Top or bottom: compare with two candles on each side.','Start the line at the tip of the wick.','Price crossed the line already? Erase it.'],
+ q:['Where should the line start?',['At the middle of the body','At the tip of the wick','Anywhere near the candle'],1,'The tip is the farthest place price reached, and stops often hide just past it.']},
+{id:'liquidity',n:'Liquidity',t:'Liquidity: the candy pile',kid:'Many people hide their candy in the same place. Big kids know where.',slots:13,
+ c:[[60,64,55,57],[57,58,41,46],[46,56,45,54],[54,60,52,58],[58,59,47,49],[49,50,40.5,45],[45,55,44,53],[53,57,50,51],[51,52,43,44],[44,45,30,42],[42,54,41.5,53],[53,64,52,63],[63,70,61,69]],
+ st:[[7,'Price fell to the same place two times and bounced. It looks like a strong floor.'],[7,'Buyers feel safe, so they put their stop orders just under that floor. A stop means "sell for me if price gets here". That is the candy pile.'],[10,'Price dips under the floor and touches all those stops. Then it closes back above. This is called a liquidity sweep.'],[13,'After the candy is taken, price may turn and run. But not always! Sometimes the floor just breaks and price keeps falling.']],
+ m:[line(0,1,40.5,'Old lows','ink'),{t:'dots',s:1,to:1,a:2,b:8,y:36},tag(2,9,30,'Sweep',{d:1})],
+ r:['Stops sit above old highs and below old lows.','A sweep pokes past the level, then closes back inside.','A sweep alone is not a reason to trade.'],
+ q:['Where do many buyers put their stops?',['Just above an old high','Just below an old low','In the middle of the range'],1,'Buyers are hurt when price falls, so their stops sit below old lows.']},
+{id:'shift',n:'Structure shift',t:'Structure shift: the stairs turn',kid:'Price walks downstairs. Then one day it jumps over the last step.',slots:14,
+ c:[[85,87,76,78],[78,79,68,70],[70,78,69,77],[77,79,73,74],[74,75,60,62],[62,63,52,54],[54,62,53,61],[61,64,57,58],[58,59,44,46],[46,47,36,40],[40,53,39,52],[52,70,51,69],[69,72,62,64],[64,76,63,75]],
+ st:[[6,'Price is walking downstairs. Each bounce stops lower than the one before.'],[10,'Another small bounce stops at a lower high. Draw a line there. This is the last step of the stairs.'],[12,'A strong candle closes above that line. The pattern of lower highs is broken. This is a market structure shift, or MSS.'],[14,'Now price may start walking upstairs. We wait for the close, because a wick over the line can be a trick.']],
+ m:[tag(0,3,79,'Lower high'),line(1,7,64,'Last high','ink'),tag(2,11,70,'Shift')],
+ r:['Downstairs: lower highs and lower lows.','Upstairs: higher highs and higher lows.','A shift needs a candle close past the line.'],
+ q:['Price is falling. What shows a possible turn upward?',['A wick touches the last high','A candle closes above the last lower high','A big red candle appears'],1,'The close matters. A wick only shows that price visited.']},
+{id:'fvg',n:'FVG',t:'Fair value gap: the skipped puddle',kid:'Price ran so fast that it jumped over a puddle. It may come back to it.',slots:10,
+ c:[[40,43,37,39],[39,42,36,41],[41,45,40,44],[44,66,43,65],[65,72,56,70],[70,76,68,74],[74,75,63,64],[64,65,51,58],[58,70,57,69],[69,82,68,81]],
+ st:[[3,'The market is quiet. Small candles, nothing special.'],[5,'Now a very big candle! Count three candles: 1, 2, 3. The top of candle 1 and the bottom of candle 3 do not touch.'],[5,'The empty space between them is the fair value gap. Buyers were in such a hurry that few trades happened in both directions there.'],[8,'Later, price often walks back into the gap. Some traders look for a buy here.'],[10,'In this example the gap held and price went up. If price closes right through the gap, the idea has failed.']],
+ m:[tag(1,2,45,'1'),tag(1,3,66,'2'),tag(1,4,72,'3'),box(2,2,9,45,56,'FVG','up',{mg:1})],
+ r:['You always need three candles.','For an up gap: candle 1 high to candle 3 low.','For a down gap: candle 1 low to candle 3 high.'],
+ q:['Where is the gap in a move up?',['Inside the body of candle 1','Between candle 1 high and candle 3 low','Above candle 3'],1,'The gap is the space that the wicks of candles 1 and 3 do not cover.']},
+{id:'ifvg',n:'IFVG',t:'Inverse FVG: the ceiling becomes a floor',kid:'You break through a ceiling and stand on it. Now it is your floor.',slots:12,
+ c:[[80,82,76,77],[77,78,70,72],[72,73,50,52],[52,60,46,48],[48,50,38,41],[41,52,40,51],[51,59,49,58],[58,78,57,77],[77,81,73,74],[74,75,64,69],[69,80,68,79],[79,90,78,89]],
+ st:[[4,'Price drops fast and leaves a gap on the way down. A down gap often works like a ceiling.'],[7,'Price comes back up to the ceiling. Many traders expect it to fall again.'],[8,'But a strong candle closes above the whole gap. The ceiling is broken, so its job flips.'],[12,'Price comes back down, lands on the old gap and jumps. The gap now works as a floor. That is an inverse FVG.']],
+ m:[box(0,1,11,60,70,'Ceiling','down',{mg:1,to:1}),box(2,1,11,60,70,'Floor','up',{mg:1})],
+ r:['An IFVG is a normal gap that failed.','Wait for a full close through the gap.','Broken down gap: floor. Broken up gap: ceiling.'],
+ q:['When does a gap become inverse?',['When price touches it','When a candle closes through all of it','After three days'],1,'A touch is normal. A close through the other side breaks it and flips its job.']},
+{id:'order-block',n:'Order block',t:'Order block: the launch pad',kid:'Before a rocket goes up, it sits on a launch pad. Price may visit that pad again.',slots:12,
+ c:[[58,61,54,55],[55,58,50,57],[57,58,48,49],[49,50,40,42],[42,60,41,59],[59,74,58,73],[73,80,70,78],[78,79,66,67],[67,68,55,56],[56,57,46,53],[53,66,52,65],[65,84,64,83]],
+ st:[[4,'Price drifts down and makes one more red candle.'],[7,'Then the rocket goes up. The last red candle before the strong rise is the order block. Mark its high and low.'],[10,'Price comes back to visit the launch pad. The idea is that big buyers may still have orders there.'],[12,'This time it bounced. An order block is stronger when the rise was fast and also left a gap, like here.']],
+ m:[box(1,3,11,40,50,'Order block','up',{mg:1})],
+ r:['For a buy: last red candle before a strong rise.','For a sell: last green candle before a strong drop.','If price closes past the far side, the block failed.'],
+ q:['Which candle is the order block for a buy?',['The biggest green candle','The last red candle before the strong rise','The first candle of the day'],1,'It is the last down candle before the rocket leaves.']},
+{id:'power-of-3',n:'Power of 3',t:'Power of 3: the magic trick',kid:'First sleep. Then trick. Then the real move.',slots:14,
+ c:[[50,54,48,52],[52,55,47,48],[48,53,46,51],[51,55,49,50],[50,54,46,53],[53,54,47,48],[48,49,36,38],[38,40,28,33],[33,50,32,49],[49,64,48,63],[63,68,59,61],[61,78,60,77],[77,88,75,86],[86,90,82,84]],
+ st:[[6,'Accumulation. Price sleeps in a small box near the opening price. Stops collect above and below the box.'],[8,'Manipulation. Price falls out of the box. People think it is going down and sell. Buyers get stopped out. This is the trick.'],[14,'Distribution. Price turns and makes the real move up. The people who were tricked must buy back, and that can push it more.'],[14,'You cannot know the trick is a trick while it happens. That is why traders wait for a structure shift first.']],
+ m:[line(0,0,50,'Open','ink'),box(0,0,5,46,55,'Accumulation','ink'),box(1,6,7,28,45,'Manipulation','down',{d:1}),box(2,8,13,32,90,'Distribution','up')],
+ r:['Also called AMD: accumulation, manipulation, distribution.','For an up day, the trick usually goes below the open.','For a down day, the trick usually goes above the open.'],
+ q:['What is the manipulation part?',['The quiet box','The fake move before the real one','The long final run'],1,'It goes the wrong way first, takes stops, and then the real move begins.']},
+{id:'crt',n:'CRT',t:'CRT: candle range theory',kid:'A ball pokes out of the box, comes back in, then rolls to the other side.',slots:3,c:[[74,80,38,44],[44,52,28,50],[50,86,47,83]],
+ st:[[1,'Look at one big candle, for example a 4-hour candle. Its top and bottom make a box. This box is the range.'],[2,'Candle 2 pokes out below the box and takes the stops there. Then it closes back inside. This is the trick.'],[3,'Candle 3 runs to the other side of the box. The first target is often the half line, then the top.'],[3,'If candle 2 closes outside the box, there is no CRT buy. Price may simply keep falling.']],
+ m:[line(0,0,80,'Top','ink'),line(0,0,38,'Bottom','ink'),tag(1,1,28,'Trick',{d:1}),line(2,0,59,'Half','up'),tag(2,2,86,'Real move')],
+ r:['Candle 1 makes the range.','Candle 2 takes one side and closes back inside.','Candle 3 may travel to the other side.','For a sell: candle 2 pokes above the top instead.'],
+ q:['Candle 2 goes below the box. What must it do next for a CRT buy?',['Close back inside the box','Close far below the box','Have no wick'],0,'Closing back inside shows that the move down may have been a trick.']},
+{id:'crt-inside',n:'Inside CRT',t:'Look inside the three candles',kid:'Use a magnifying glass. Inside each big candle live many small candles.',slots:12,
+ c:[[74,80,70,72],[72,73,60,62],[62,64,50,52],[52,54,38,44],[44,50,41,42],[42,43,32,34],[34,38,28,37],[37,52,36,50],[50,56,47,55],[55,68,54,66],[66,74,62,72],[72,86,71,83]],
+ st:[[4,'This is the same story on a smaller chart. These four small candles together are big candle 1.'],[8,'Here is big candle 2. Price goes under the bottom line, turns, and comes back inside the range.'],[12,'Here is big candle 3. It runs up to the top of the range.'],[12,'Do you remember Power of 3? It is the same trick: a range, a fake move, then the real move. Big chart for the box, small chart for the entry.']],
+ m:[box(0,0,3,38,80,'Candle 1','ink'),line(0,0,38,'Bottom','ink'),box(1,4,7,28,52,'Candle 2','down',{d:1}),line(2,0,80,'Top','ink'),box(2,8,11,47,86,'Candle 3','up')],
+ r:['Find the range on a big chart.','Look for the entry on a small chart.','Good clues on the small chart: a structure shift and a gap.'],
+ q:['Why look at a smaller chart?',['To change the range','To see the turn and find an entry','To trade more often'],1,'The big chart gives the range. The small chart shows the turn happening.']},
+{id:'ote',n:'OTE',t:'Optimal trade entry: wait for the sale',kid:'Do not buy the toy at its highest price. Wait for the discount.',slots:13,
+ c:[[30,33,22,24],[24,27,20,26],[26,42,25,41],[41,58,40,57],[57,72,55,71],[71,80,69,76],[76,77,62,64],[64,66,50,52],[52,54,41,43],[43,47,35,46],[46,62,45,61],[61,78,60,77],[77,92,76,90]],
+ st:[[6,'Price makes a strong move from a low to a high. It is late now. Buying here is expensive.'],[6,'Cut the move in half. The top half is premium, which means expensive. The bottom half is discount, which means cheap.'],[6,'Now measure how far price comes back. The area from 62% to 79% back is the OTE zone. The Fibonacci tool on your chart draws it for you.'],[10,'Price falls into the zone. A buyer here gets a cheaper price and a smaller distance to the stop, which goes under the low.'],[13,'Here price went up to a new high. If it falls below the swing low, the idea is wrong.']],
+ m:[line(0,5,80,'High','ink'),line(0,1,20,'Low','ink'),line(1,3,50,'Half','ink'),box(2,5,12,32.6,42.8,'OTE','up',{mg:1})],
+ r:['OTE: 62% to 79% back into the move.','Many traders aim near the middle, 70.5%.','Only use it after a strong move, not in a sleepy box.'],
+ q:['A move goes from 100 up to 200. Which price is in the OTE zone?',['180','150','130'],2,'130 means price came back 70 of the 100 points, which is 70%. The zone here runs from 138 down to 121.']},
+{id:'key-opens',n:'Key opens',t:'Key opens: the starting line',kid:'A race has a starting line. The line tells you who is ahead.',slots:12,
+ c:[[60,63,57,58],[58,60,54,57],[57,61,55,56],[56,58,52,55],[55,59,53,57],[57,60,54,55],[55,56,46,48],[48,50,40,43],[43,52,42,51],[51,61,50,60],[60,72,59,71],[71,76,68,74]],
+ st:[[5,'At an important time, such as midnight in New York, mark the opening price and draw a line to the right.'],[8,'Price goes under the line. If you hope for an up day, this side is cheap compared with the open.'],[12,'Price comes back over the line and runs. Buying below the open gave a better price than chasing above it.'],[12,'The line does not tell you the direction. It only helps you see cheap or expensive once you have an idea.']],
+ m:[line(0,4,55,'Open','ink'),tag(1,7,40,'Cheap side',{d:1})],
+ r:['Buy idea: look below the open.','Sell idea: look above the open.','Main lines: midnight, 8:30 and 9:30 in New York.'],
+ q:['You have a sell idea. Where is the better price?',['Above the open','Below the open','The open does not matter'],0,'Sellers want to sell high, so above the open is better for them.']},
+{id:'ict-smc',n:'ICT and SMC',t:'ICT and SMC: one chart, two languages',kid:'One person says "cat", another says "kitty". It is the same animal.',slots:16,c:[...base,[52,64,51,63],[63,72,61,71],[71,82,70,79]],
+ st:[[16,'Here is a chart you will see again in the next lesson. First, let us name its parts.'],[16,'ICT means Inner Circle Trader. It is the name of a teacher, Michael Huddleston, and of his method. ICT words: sweep, MSS and FVG. It also cares a lot about the time of day.'],[16,'SMC means smart money concepts. Traders online made it, mostly from ICT ideas, in a simpler form. The same places are now called grab, CHoCH and imbalance.'],[16,'CHoCH means change of character: the first sign of a turn. BOS means break of structure: the walk continues. Pick one language and stay with it.']],
+ m:[tag(1,7,34,'Sweep',{d:1,to:1}),tag(1,8.3,63,'MSS',{to:1}),box(1,8,15,44,53,'FVG','up',{mg:1,to:1}),tag(2,7,34,'Grab',{d:1}),tag(2,8.1,63,'CHoCH'),box(2,8,15,44,53,'Imbalance','up',{mg:1})],
+ r:['ICT: the original method, with many rules about time.','SMC: a simpler version made by the trading community.','CRT: one three-candle idea that fits with both.'],
+ q:['An SMC trader says "CHoCH". What is the closest ICT idea?',['FVG','Structure shift (MSS)','OTE'],1,'Both words describe the first break that hints at a turn.']},
+{id:'full-trade',n:'A full trade',t:'Put it all together: a buy',kid:'Now we use every piece, in order, like building blocks.',slots:16,c:[...base,[52,64,51,63],[63,72,61,71],[71,82,70,79]],
+ st:[[7,'First, find the candy. There is an old high above and an old low below.'],[8,'Price sweeps under the old low. The sell-side candy is taken. We still wait.'],[10,'A big candle closes above the last small high. The structure shifts up.'],[11,'That fast move left a gap. We do not chase. We wait for price to come back.'],[13,'Price returns to the gap, about 64% back into the move, so it is in the OTE zone too. Entry 47, stop 33, target 80.'],[16,'The target is reached. The risk was 14 points and the reward was 33 points, about 2.4 times the risk.']],m:plan,
+ r:['Order: sweep, shift, gap, return, entry.','Choose the stop before you enter.','No clear step? No trade.'],
+ q:['Entry 47, stop 33. How much do you risk?',['14 points','33 points','47 points'],0,'Risk is the distance from entry to stop: 47 minus 33 is 14.']},
+{id:'losing-trade',n:'A losing trade',t:'The same plan can lose',kid:'You can cross the road correctly and still get wet from the rain.',slots:16,c:[...base,[52,55,46,47],[47,48,36,37],[37,38,24,26]],
+ st:[[11,'The start is the same. Sweep, shift and gap all look perfect.'],[13,'Price returns to the gap. We enter at 47 with the stop at 33, just like before.'],[16,'This time price falls through. The stop closes the trade. We lose 14 points and nothing more.'],[16,'This was a good loss: planned and small. Moving the stop lower "just to wait" is how small losses become big ones.']],
+ m:[tag(0,7,34,'Sweep',{d:1,to:0}),tag(0,8.3,63,'Shift'),box(0,8,12,44,53,'','up'),...plan.slice(5).map(o=>({...o,s:1})),tag(2,14.4,24,'Stopped out',{d:1})],
+ r:['Every pattern fails sometimes.','Never move a stop further away.','If wins are 2.4 times your risk, you break even at about 3 wins in 10, before costs.'],
+ q:['Price is near your stop. What do you do?',['Move the stop lower','Add more money','Leave the stop where it is'],2,'You chose the stop with a calm mind. Trust that plan.']}];
+
+const inv=a=>a.map(([o,h,l,c])=>[100-o,100-l,100-h,100-c]);
+L.push(
+{g:'ict',id:'ict-draw',n:'The magnet',t:'Draw on liquidity: the magnet',kid:'Price is like a paper clip. Candy piles are magnets.',slots:11,
+ c:[[74,82,70,72],[72,73,60,62],[62,64,50,52],[52,60,51,58],[58,66,56,64],[64,65,54,56],[56,58,47,52],[52,61,51,60],[60,70,59,69],[69,75,66,74],[74,84,73,81]],
+ st:[[6,'Draw two lines: an old high and an old low. Stops sit past both lines, so both are magnets.'],[7,'Price touches the pile below the old low and closes back above it. The lower magnet has been used.'],[7,'Now ask: which magnet is left? The one above. ICT calls this the draw on liquidity. Your guess for the day is your daily bias.'],[11,'Here price went to the upper magnet. A bias is only a guess. When you do not know, do not trade.']],
+ m:[line(0,0,82,'Old high','ink'),line(0,2,50,'Old low','ink'),tag(1,6,47,'Taken',{d:1}),tag(3,9.4,84,'Magnet')],
+ r:['First ask where price may go. Then look for an entry.','Good lines: previous day high and low.','"I do not know" is a good answer. It saves money.'],
+ q:['You cannot see which way price may go today. What now?',['Guess and trade small','Do not trade','Trade both ways'],1,'No bias means no trade. There will be another day.']},
+{g:'ict',id:'ict-judas',n:'Judas swing',t:'Judas swing: the morning fake',kid:'A friend points left and shouts "This way!" Then he runs right.',slots:14,
+ c:[[53,56,51,55],[55,57,52,53],[53,56,50,54],[54,57,52,52.5],[52.5,55,51,54],[54,62,53,61],[61,70,60,67],[67,69,55,56],[56,57,46,47],[47,53,45,51],[51,52,40,41],[41,43,32,34],[34,40,33,38],[38,39,24,26]],
+ st:[[5,'During the Asian hours price often sleeps in a small box. Stops collect above and below it.'],[7,'London wakes up. Price jumps above the box and above the midnight open. It looks strong, and people buy.'],[9,'Then it falls back through the box. The jump was a fake. ICT calls it the Judas swing.'],[14,'The real move goes down, and New York continues it. Some days have no fake at all, and some jumps are real.']],
+ m:[box(0,0,4,50,57,'Asia','ink',{d:1}),line(1,5,54,'Midnight','ink'),tag(1,6,70,'Fake up'),box(3,9,13,24,53,'New York','down',{d:1})],
+ r:['Asia: price often makes a small box.','London: often the fake move.','New York: often continues or turns the day.','For an up day, the fake goes down first.'],
+ q:['Your bias is down. Where would a Judas swing go first?',['Up','Down','Sideways'],0,'The fake goes against the real move, so it goes up first.']},
+{g:'ict',id:'ict-silver',n:'Silver bullet',t:'Silver bullet: one hour, one idea',kid:'The candy shop is open for one hour. Come only then.',slots:14,
+ c:[[74,79,68,70],[70,71,62,64],[64,65,56,57],[57,59,50,52],[52,54,44,51],[51,60,50.5,59],[59,70,58,69],[69,72,64,66],[66,67,61,63],[63,71,62,70],[70,78,69,77],[77,78,74,76],[76,77,72,73],[73,82,72,81]],
+ st:[[4,'Before the hour starts, find the candy piles: an old high above and an old low below.'],[5,'The clock says 10:00 in New York. Price sweeps the old low. We only watch, no trade yet.'],[8,'A fast move up leaves a gap inside the hour. Now we wait for price to come back.'],[9,'Price returns to the gap. This is where some traders enter, with the stop under the sweep.'],[14,'In this example price reached the old high. If no gap forms in the hour, there is no trade that day.']],
+ m:[line(0,0,79,'Old high','ink'),line(0,3,50,'Old low','ink'),box(1,4,13,37,85,'10:00 to 11:00','ink'),tag(1,4,44,'Sweep',{d:1}),box(2,5,13,60,64,'FVG','up',{mg:1})],
+ r:['The New York hours: 3 to 4, 10 to 11, and 14 to 15.','Look for: candy pile, fast move, gap, return.','No gap in the hour means no trade.'],
+ q:['The hour ends and there was no gap. What do you do?',['Trade anyway','Close the chart until next time','Double the size'],1,'The clock is part of the rule. No setup, no trade.']},
+{g:'ict',id:'ict-smt',n:'SMT',t:'SMT: two friends disagree',kid:'Two friends always walk together. Today one steps into the hole and the other stops.',slots:7,
+ c:[[80,84,76,78],[78,79,66,68],[68,76,67,75],[75,78,70,72],[72,73,60,64],[64,74,63,73],[73,82,72,81]],c2:[[32,36,28,30],[30,31,18,20],[20,28,19,27],[27,30,22,24],[24,25,21,23],[23,33,22,32],[32,40,31,39]],
+ st:[[4,'Here are two markets that usually move together, for example two US stock indexes. Both make a low.'],[5,'Friend A falls under its old low. Friend B does not. They disagree. This is SMT divergence.'],[7,'The fall may be weak, and here both turned up. SMT is only a clue. You still need a structure shift.']],
+ m:[tag(0,.45,84,'Friend A'),tag(0,.45,36,'Friend B'),line(0,1,66,'Old low','ink'),line(0,1,18,'Old low','ink'),tag(1,4,60,'New low',{d:1}),tag(1,4,17,'No new low',{d:1})],
+ r:['Use two markets that normally move together.','One makes a new low or high, the other does not.','It is a clue, never an entry by itself.'],
+ q:['Friend A makes a new high. Friend B does not. What may it hint?',['The rise is very strong','The rise may be weak','Nothing can ever happen'],1,'When friends disagree at a high, the move up may be getting tired.']},
+{g:'ict',id:'ict-2022',n:'2022 model',t:'The 2022 model: the ICT recipe, as a sell',kid:'A cake needs steps in order. So does this.',slots:16,c:inv([...base,[52,64,51,63],[63,72,61,71],[71,82,70,79]]),
+ st:[[7,'Your bias is down. The magnet is the old low below. There is candy above the old high too.'],[8,'In your kill zone, price sweeps above the old high. Buyers think it is going up.'],[10,'A big red candle closes below the last small low. The structure shifts down.'],[11,'The fast fall left a gap. We wait. Never chase.'],[13,'Price climbs back into the gap. Sell at 53, stop at 67 above the sweep, target at 20.'],[16,'The target is reached: risk 14 points, reward 33. It can also fail, exactly like the losing trade in the Lessons tab.']],
+ m:[line(0,0,20,'Old low','ink',{to:3}),line(0,2,55,'Old high','ink',{to:3}),tag(1,7,66,'Sweep'),tag(2,8.3,37,'Shift',{d:1}),box(3,8,12,47,56,'','down'),line(4,11,20,'Target','up'),line(4,11,53,'Entry','ink'),line(4,11,67,'Stop','down')],
+ r:['Bias, sweep, shift, gap, return, entry.','Miss one step? No trade.','For a buy, turn everything upside down.'],
+ q:['What comes right after the sweep?',['Enter at once','Wait for a structure shift','Move the stop'],1,'The sweep alone proves nothing. The shift is the first sign of a real turn.']});
+
+const bd=[[70,90,68,84],[84,85,70,72],[72,73,55,57],[57,58,40,43],[43,56,42,55],[55,64,54,62],[62,63,52,53],[53,54,44,45],[45,47,34,46],[46,52,45,51],[51,59,50,58],[58,60,52,53]];
+L.push(
+{g:'my',id:'my-buy',n:'A buy',t:'How it finds a buy',kid:'A little robot with a checklist. It does nothing until each box is ticked.',slots:17,c:[...bd,[53,54,43,47],[47,57,46,56],[56,70,55,69],[69,82,68,80],[80,92,79,88]],
+ st:[[6,'The robot takes the last finished 4-hour candle. Its high and low make the box. These are the lines CRT H and CRT L. The small candles here are 15 minutes each.','WAITING CRT SWEEP'],
+ [9,'Price pokes under the box and closes back inside. This is the sweep. The robot now wakes up.','WAITING CONFIRMATION'],
+ [9,'It also checks TBS, often called Turtle Body Soup. Price dipped under an old bottom, then closed back above the body of that old candle. TBS is confirmed.','WAITING CONFIRMATION'],
+ [9,'Now it marks Model #1: the red candle with the lowest wick in this 4-hour period. Price must close above the top of its body.','WAITING CONFIRMATION'],
+ [11,'A green candle closes above it. The robot locks the plan and waits for price to come back.','WAITING RETEST'],
+ [13,'Price touches the bottom of the Model #1 candle and closes above it. Entry 44, stop 34 under the sweep, target 90 at the top of the box.','LONG ACTIVE'],
+ [14,'Price moves up by 10 points, the same as the risk. The robot moves the stop to the entry price. This is break even.','LONG ACTIVE'],
+ [17,'The target is reached. Risk was 10 points and reward was 46. Many setups never get this far.','TAKE PROFIT']],
+ m:[line(0,0,90,'CRT H','ink',{to:4}),line(0,3,40,'CRT L','ink',{to:1}),tag(1,8,34,'Sweep',{d:1}),line(2,3,43,'TBS','down',{to:2}),box(3,7,11,44,53,'Model 1','ink',{mg:1,to:4}),line(5,12,90,'Target','up'),line(5,12,44,'Entry','ink',{to:5}),line(5,12,34,'Stop','down',{to:5}),line(6,13,44,'Stop','down')],
+ r:['Sweep, TBS, Model #1, close, return, entry.','WAITING means: do nothing yet.','The stop goes past the sweep. The target is the other side of the box.'],
+ q:['The dashboard says WAITING RETEST. What does it mean?',['Buy right now','The plan is ready, but price must come back first','The trade has lost'],1,'The entry price is locked. The robot waits for price to return to it.']},
+{g:'my',id:'my-sell',n:'A sell',t:'How it finds a sell',kid:'The same robot, but the chart is standing on its head.',slots:16,c:[[30,31,10,16],[16,34,15,32],[32,47,31,45],[45,60,44,56],[56,57,45,46],[46,47,37,38],[38,49,37,48],[48,56,47,55],[55,66,54,58],[58,59,50,51],[51,52,45,47],[47,55,46,50],[50,51,40,42],[42,43,30,32],[32,34,21,23],[23,24,8,12]],
+ st:[[6,'Again the robot draws the box from the last 4-hour candle: CRT H and CRT L.','WAITING CRT SWEEP'],
+ [9,'Price pokes above the box and closes back inside. But it has not closed below the body of the old top yet. So TBS is not ready.','WAITING TBS'],
+ [9,'Model #1 for a sell is the green candle with the highest wick. The robot watches the bottom of that candle.','WAITING TBS'],
+ [10,'One red candle closes below both levels. TBS is confirmed and the plan is locked.','WAITING RETEST'],
+ [12,'Price comes back up, touches 54 and closes below it. Entry 54, stop 66 above the sweep, target 10.','SHORT ACTIVE'],
+ [13,'Price falls 12 points, the same as the risk. The stop moves to the entry.','SHORT ACTIVE'],
+ [16,'The target at the bottom of the box is reached. Risk 12 points, reward 44, about 3.7 times the risk.','TAKE PROFIT']],
+ m:[line(0,3,60,'CRT H','ink',{to:0}),line(0,0,10,'CRT L','ink',{to:3}),line(1,3,60,'','ink',{to:1}),tag(1,8,66,'Sweep'),line(1,3,56,'TBS','down',{to:1}),box(2,8,11,54,66,'Model 1','ink',{mg:1,to:3}),line(4,11,10,'Target','up'),line(4,11,54,'Entry','ink',{to:4}),line(4,11,66,'Stop','down',{to:4}),line(5,12,54,'Stop','down')],
+ r:['For a sell, the sweep is above the box.','Model #1 is the green candle with the highest wick.','WAITING TBS: price has not closed back far enough.'],
+ q:['Where is the stop for a sell?',['Below the box','Above the highest point of the sweep','At the target'],1,'If price goes above the sweep, the idea is wrong. So the stop goes there.']},
+{g:'my',id:'my-miss',n:'Not counted',t:'The loss the robot does not count',kid:'You fell down, but the robot was looking the other way.',slots:16,c:[...bd,[53,54,38,41],[41,42,30,31]],
+ st:[[12,'The start is the same as the buy. The plan is locked: entry 44, stop 34.','WAITING RETEST'],
+ [13,'Price drops through 44, but the candle closes at 41, below the entry. The robot says: no entry, keep waiting. If you had a limit order at 44, you have bought.','WAITING RETEST'],
+ [14,'Price falls through the stop at 34. The robot cancels the setup and counts zero losses. Your limit order lost 10 points.','PENDING INVALIDATED'],
+ [14,'So wait for the candle to close before you enter, as the robot does. Then write down your real price. Do not trust the win rate alone.','PENDING INVALIDATED']],
+ m:[line(0,7,44,'Entry','ink'),line(0,8,34,'Stop','down'),tag(1,12.6,54,'Filled?',{to:1}),tag(2,13,30,'Not counted',{d:1})],
+ r:['A touch is not an entry for this robot. It needs a close.','A limit order does not wait for the close.','Keep your own diary of results.'],
+ q:['Why can the win rate look too good?',['Some losing touches are not counted as trades','The robot counts losses two times','The box is too small'],0,'If the candle closes past the entry, or hits the stop, no trade is counted.']});
+const S=[['Wait',[['WAITING CRT SWEEP','Price is still inside the box, or this box was already used.','Nothing. Look again later.'],['WAITING MODEL #1','The sweep happened, but the robot has no Model #1 candle yet.','Nothing. Let more candles close.'],['WAITING TBS','Price has not closed back past the old top or bottom yet.','Wait. The poke may be a real break.'],['WAITING CONFIRMATION','No strong close past the Model #1 candle yet.','Wait for the candle to close. A wick is not enough with the default setting.'],['WAITING RETEST','The plan is ready. Entry, stop and target are locked.','Check your trade size now. Do not chase price.'],['USE M15','You are on the wrong chart.','Change the chart to 15 minutes.']]],
+['In a trade or finished',[['LONG ACTIVE','The robot counts a buy as open.','Compare the price now with the entry. If it has run away, skip it.'],['SHORT ACTIVE','The robot counts a sell as open.','Compare the price now with the entry. If it has run away, skip it.'],['TAKE PROFIT','Price reached the other side of the box.','Write it in your diary.'],['BREAK EVEN','Price came back to the entry after the stop was moved there.','Write it down. Costs can still make it a small loss.'],['STOP LOSS','The idea was wrong.','Write it down. Do not trade again quickly to win it back.']]],
+['Cancelled',[['RR FILTER REJECTED','The reward is less than 3 times the risk.','Skip it. Do not move the stop to make it fit.'],['INVALID ENTRY / SL','Entry and stop are the same price or on the wrong sides. This can happen with buys when Model #1 also made the lowest low.','Skip it.'],['CONFIRMATION EXPIRED','More than 16 candles passed with no confirming close.','Forget this setup.'],['RETEST EXPIRED','Price did not come back in time.','Let it go. Missing a trade costs nothing.'],['PENDING INVALIDATED','Price reached the stop before the robot counted an entry.','Cancel any waiting order. If it was filled, you may already have a loss.'],['TP BEFORE ENTRY','Price reached the target without a counted entry.','Do not chase. Cancel any waiting order.'],['CRT SETUP INVALID','Price closed outside the box, or already touched the other side.','Forget this setup.'],['H4 PREVIEW EXPIRED','A new 4-hour candle started before the plan was ready.','Wait for a sweep of the new box.']]]];
+const SF=S.flatMap(x=>x[1]);
+function stat(n){const x=SF[n];$('sn').textContent=x[0];$('sm').textContent=x[1];$('sd').textContent=x[2];[...$('sb').querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-pressed',i===n))}
+{let n=0;$('sb').innerHTML=S.map(([h,a])=>`<p>${h}</p>`+a.map(x=>`<button data-n="${n++}">${x[0]}</button>`).join('')).join('')}
+$('sb').onclick=e=>{const b=e.target.closest('button');if(b)stat(+b.dataset.n)};stat(4);
+
+function geo(svg,L){const w=svg.clientWidth||600,h=svg.clientHeight||300,all=[...L.c,...L.c2||[]].flat(),lo=Math.min(...all)-9,hi=Math.max(...all)+9,R=L.m?.some(m=>m.mg||m.t==='line')?(w<480?82:94):6,s=(w-R-6)/L.slots;
+ return{w,h,s,R,x:i=>6+s*(i+.5),y:p=>h-6-(p-lo)/(hi-lo)*(h-12),bw:Math.min(s*.62,64)}}
+const col=k=>`var(--${k})`;
+function candle(g,i,c,f){let[o,h,l,e]=c;
+ if(f<1){const up=e>=o,p=up?[o,l,h,e]:[o,h,l,e],d=f*3,k=Math.min(2,Math.floor(d)),now=p[k]+(p[k+1]-p[k])*(d-k),seen=[...p.slice(0,k+1),now];h=Math.max(...seen);l=Math.min(...seen);e=now}
+ const x=g.x(i),k=col(e>=o?'up':'down'),a=g.y(Math.max(o,e)),b=g.y(Math.min(o,e));
+ return`<path d="M${x} ${g.y(h)}V${g.y(l)}" stroke="${k}" stroke-width="${Math.max(2,g.bw/12)}"/><rect x="${x-g.bw/2}" y="${a}" width="${g.bw}" height="${Math.max(2,b-a)}" rx="${Math.min(5,g.bw/5)}" fill="${k}"/>`}
+function mark(g,m){const e=g.w-g.R+6;
+ if(m.t==='box'){const x=g.x(m.a)-g.s/2,X=g.x(m.b)+g.s/2,y=g.y(m.hi),Y=g.y(m.lo);
+  return[`<rect x="${x}" y="${y}" width="${X-x}" height="${Y-y}" rx="6" fill="${col(m.k)}" fill-opacity=".16" stroke="${col(m.k)}" stroke-width="1.5" stroke-dasharray="6 4"/>`,m.mg?txt(e,(y+Y)/2+5,m.l,'start',g):txt(Math.min(x+4,g.w-100),m.d?Y+18:y-8,m.l,'start',g)]}
+ if(m.t==='line')return[`<path d="M${g.x(m.a)} ${g.y(m.y)}H${m.b!=null?g.x(m.b):g.w-g.R}" stroke="${col(m.k)}" stroke-width="2" stroke-dasharray="7 5"/>`,txt(e,g.y(m.y)+5,m.l,'start',g)];
+ if(m.t==='dots'){let s='';for(let i=m.a;i<=m.b;i+=.75)s+=`<circle cx="${g.x(i)}" cy="${g.y(m.y)+(Math.round(i/.75)%2?5:-3)}" r="6" fill="var(--sun)" stroke="var(--ink)" stroke-width="1.5"/>`;return['',s+txt(g.x(m.a),g.y(m.y)+26,'Stops hide here','start',g)]}
+ return m.r?['',txt(g.x(m.x)+g.bw/2+7,g.y(m.y)+5,m.l,'start',g)]:['',txt(g.x(m.x),g.y(m.y)+(m.d?20:-9),m.l,'middle',g)]}
+function txt(x,y,s,a){if(!s)return'';
+ if(s.includes(' ')&&s==='Order block')return txt(x,y-8,'Order',a)+txt(x,y+9,'block',a);
+ return`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`}
+function draw(svg,L,t,ms){const g=geo(svg,L),M=ms.map(m=>mark(g,m));let s=M.map(m=>m[0]).join('');
+ L.c.forEach((c,i)=>{const f=Math.min(1,t-i);if(f>0)s+=candle(g,i,c,f)});
+ L.c2?.forEach((c,i)=>{const f=Math.min(1,t-i);if(f>0)s+=candle(g,i,c,f)});
+ svg.innerHTML=s+M.map(m=>m[1]).join('');return g}
+
+let li=0,st=0,t=0,auto=false,slow=false,last=0,raf=0,wait=0,done=new Set;
+try{done=new Set(JSON.parse(localStorage.getItem('tp-done')||'[]'))}catch{}
+const HEAD={all:['Trading playground','Watch the price move, one small step at a time. Press Next when you understand.'],
+ ict:['ICT, step by step','Five ideas that make ICT different: the magnet, the clock and the recipe. Finish the Lessons tab first if sweep, shift or gap are new words.'],
+ my:['My CRT + TBS indicator','See what the indicator is waiting for at each step. The black box shows the word you would read on its dashboard.']};
+const grp=()=>L.map((l,i)=>i).filter(i=>L[i].g===L[li].g);
+const cur=()=>L[li],end=()=>cur().st[st][0];
+function paint(){const full=t>=end();draw($('main'),cur(),t,cur().m.filter(m=>(m.s<st||m.s===st&&full)&&(m.to??99)>=st))}
+function tick(now){const dt=Math.min(.05,(now-last)/1e3);last=now;
+ if(t<end()){t=Math.min(end(),t+dt*(slow?.7:1.7));paint();raf=requestAnimationFrame(tick)}else{raf=0;arrive()}}
+function arrive(){paint();if(auto){clearTimeout(wait);wait=setTimeout(()=>{if(st<cur().st.length-1)go(st+1);else{auto=false;ui()}},(slow?1.6:1)*(1600+cur().st[st][1].length*45))}}
+function run(){cancelAnimationFrame(raf);clearTimeout(wait);if(still)t=end();last=performance.now();raf=requestAnimationFrame(tick)}
+function go(n,re){st=n;const from=n?cur().st[n-1][0]:0;t=re?from:Math.min(Math.max(t,from),end());ui();paint();run()}
+function ui(){const l=cur();$('ttl').textContent=l.t;$('kid').textContent=l.kid;$('say').textContent=l.st[st][1];$('dash').hidden=!l.st[st][2];$('dash').textContent='Dashboard status: '+(l.st[st][2]||'');
+ $('back').disabled=!st&&li===grp()[0];$('next').textContent=st<l.st.length-1?'Next':li<grp().at(-1)?'Next lesson':'Start again';
+ $('auto').setAttribute('aria-pressed',auto);$('auto').textContent=auto?'Pause':'Auto play';$('slow').setAttribute('aria-pressed',slow);
+ $('dots').innerHTML=l.st.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}
+function nav(){const G=grp(),I=cur().g||'all';document.body.className='t-'+I;[...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===I));
+ [$('h1').textContent,$('intro').textContent]=HEAD[I];
+ $('pick').innerHTML=G.map(i=>`<button data-i="${i}" aria-current="${i===li}">${L[i].n}${done.has(L[i].id)?' ✓':''}</button>`).join('');
+ $('prog').textContent=`Quick checks passed: ${G.filter(i=>done.has(L[i].id)).length} of ${G.length} in this tab`}
+function center(){const p=$('pick'),b=p.querySelector('[aria-current=true]');p.scrollLeft=b.offsetLeft-p.offsetLeft-(p.clientWidth-b.clientWidth)/2}
+function lesson(i,s=0){li=i;t=0;nav();center();quiz();$('rem').innerHTML=cur().r.map(r=>`<li>${r}</li>`).join('');go(s,1)}
+function pick(i){auto=false;lesson(i);gdraw();pdraw();try{history.replaceState(null,'','#'+L[i].id)}catch{}}
+function quiz(){const[q,o]=cur().q;$('q').textContent=q;$('why').textContent='';$('opts').innerHTML=o.map((x,i)=>`<button data-i="${i}">${x}</button>`).join('')}
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
+$('tabs').onclick=e=>{const T=e.target.closest('button')?.dataset.t;if(T&&T!==(cur().g||'all'))pick(L.findIndex(l=>(l.g||'all')===T))};
+$('next').onclick=()=>{auto=false;if(st<cur().st.length-1)go(st+1);else{const G=grp();pick(G[(G.indexOf(li)+1)%G.length])}};
+$('back').onclick=()=>{auto=false;if(st)go(st-1,1);else if(li>grp()[0])pick(li-1)};
+$('again').onclick=()=>{t=0;go(0,1)};
+$('slow').onclick=()=>{slow=!slow;ui()};
+$('auto').onclick=()=>{auto=!auto;clearTimeout(wait);if(auto&&st===cur().st.length-1&&t>=end())return go(0,1);ui();if(auto)run()};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const[,,a,w]=cur().q,ok=+b.dataset.i===a;b.className=ok?'ok':'no';b.disabled=true;
+ $('why').textContent=ok?'Yes! '+w:'Not this one. Try again.';
+ if(ok){[...$('opts').children].forEach(x=>x.disabled=true);done.add(cur().id);try{localStorage.setItem('tp-done',JSON.stringify([...done]))}catch{}nav();center()}};
+
+const flip=id=>{const l=L.find(x=>x.id===id);return{slots:l.slots,c:l.c.map(([o,h,w,c])=>[100-o,100-w,100-h,100-c])}};
+const G=[['order-block',3,'Tap the order block for this drop','The last green candle before the strong drop is the order block.'],['liquidity',9,'Tap the candle that swept the old highs','Its wick went above the old highs, then it closed back below them.'],['fvg',3,'Tap the middle candle of the gap','This big red candle is number 2. The gap sits between candles 1 and 3.'],['shift',11,'Tap the candle that shifted the structure down','It closed below the last higher low. The walk upstairs is broken.'],['ifvg',7,'Price made an up gap early on. Tap the candle that closed through it','It closed below the whole gap, so the old floor can now act as a ceiling.'],['crt',1,'This is a CRT sell. Tap the candle that did the trick','Candle 2 poked above the top of candle 1, then closed back inside.']].map(([id,a,q,w])=>({...flip(id),a,q,w}));
+let gi=0,won=new Set,open=false,pickd=-1;
+function gdraw(){const r=G[gi],ms=open?[tag(0,r.a,r.c[r.a][1],'Here')]:pickd>=0?[tag(0,pickd,r.c[pickd][1],'No')]:[],g=draw($('game'),r,99,ms);
+ $('game').insertAdjacentHTML('beforeend',r.c.map((_,i)=>`<rect class="hit" data-i="${i}" tabindex="0" role="button" aria-label="Candle ${i+1}" x="${g.x(i)-g.s/2}" y="0" width="${g.s}" height="${g.h}"/>`).join(''));
+ $('gq').textContent=r.q;$('gs').textContent=`Found ${won.size} of ${G.length}`}
+function choose(e){const i=e.target.dataset?.i;if(i===undefined||open)return;const r=G[gi];pickd=+i;
+ if(pickd===r.a){open=true;won.add(gi);$('gmsg').textContent='Great! '+r.w}else $('gmsg').textContent='Not that one. Look again.';gdraw()}
+$('game').onclick=choose;$('game').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const i=e.target.dataset.i;choose(e);$('game').querySelector(`[data-i="${i}"]`)?.focus()}};
+$('gnext').onclick=()=>{gi=(gi+1)%G.length;open=false;pickd=-1;$('gmsg').textContent='';gdraw()};
+$('ghint').onclick=()=>{open=true;$('gmsg').textContent=G[gi].w;gdraw()};
+
+// practice: random chart, swing = higher or lower than two candles on each side
+const swings=c=>c.flatMap((x,i)=>{if(i<2||i>c.length-3)return[];const n=[c[i-2],c[i-1],c[i+1],c[i+2]],o=[];
+ if(n.every(k=>k[1]<x[1]))o.push({i,y:x[1],top:1});if(n.every(k=>k[2]>x[2]))o.push({i,y:x[2],top:0});return o.map(w=>{const e=c.findIndex((k,j)=>j>i&&(w.top?k[1]>=w.y:k[2]<=w.y));return{...w,e}})});
+function gen(){for(;;){const R=(a,b)=>a+Math.random()*(b-a),c=[];let p=50,d=Math.random()<.5?1:-1;
+ while(c.length<20){for(let n=3+Math.floor(R(0,3));n--&&c.length<20;){const e=p+d*R(3,8);c.push([p,Math.max(p,e)+R(.6,3),Math.min(p,e)-R(.6,3),e]);p=e}d=-d}
+ const w=swings(c),k=w.filter(x=>x.e<0);if(w.length>=4&&w.length<=6&&new Set(w.map(x=>x.i)).size===w.length&&k.some(x=>x.top)&&k.some(x=>!x.top))return{c,w}}}
+let P=gen(),hitp=new Set;
+function pdraw(){const all=hitp.size===P.w.length,ms=P.w.filter(w=>hitp.has(w.i)).flatMap(w=>[line(0,w.i,w.y,w.e<0&&all?'Keep':'',w.e<0?'ink':'down',w.e<0?{}:{b:w.e}),tag(0,w.i,w.y,all&&w.e>=0?'Erase':w.top?'Top':'Bottom',{d:!w.top})]);
+ const g=draw($('pr'),{slots:20,c:P.c,m:[{t:'line'}]},99,ms);
+ $('pr').insertAdjacentHTML('beforeend',P.c.map((_,i)=>`<rect class="hit" data-i="${i}" tabindex="0" role="button" aria-label="Candle ${i+1}" x="${g.x(i)-g.s/2}" y="0" width="${g.s}" height="${g.h}"/>`).join(''));
+ $('pn').textContent=`Found ${hitp.size} of ${P.w.length}`}
+const fin='All found! Black lines are still useful, because price has not crossed them. Red lines were crossed, so erase them.';
+function ptap(e){const v=e.target.dataset?.i;if(v===undefined)return;const i=+v,w=P.w.find(x=>x.i===i);
+ if(w){hitp.add(i);$('pmsg').textContent=hitp.size===P.w.length?fin:w.top?'Yes, a top! It is higher than two candles on each side.':'Yes, a bottom! It is lower than two candles on each side.'}
+ else $('pmsg').textContent=i<2||i>17?'This one is too close to the edge. It needs two candles on each side.':'Not a top or a bottom. One of the two candles on its left or right reaches further, both up and down.';pdraw()}
+$('pr').onclick=ptap;$('pr').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const i=e.target.dataset.i;ptap(e);$('pr').querySelector(`[data-i="${i}"]`)?.focus()}};
+$('pnew').onclick=()=>{P=gen();hitp=new Set;$('pmsg').textContent='';pdraw()};
+$('pshow').onclick=()=>{hitp=new Set(P.w.map(w=>w.i));$('pmsg').textContent=fin;pdraw()};
+
+const T=[[0,0,'Midnight open','The starting line of the day'],[2,0,'London morning begins','Busy time, about 3 hours'],[7,0,'New York morning begins','Busy time, about 3 hours'],[8,30,'US news time','Big jumps can happen here'],[9,30,'US stock market opens','Another starting line']];
+function clock(){const n=new Date,p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(n).forEach(x=>p[x.type]=+x.value);
+ const now=Math.floor(n/1e3)*1e3,off=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-now,f=d=>new Date(d).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+ const r=T.map(([h,m,a,b])=>{let d=Date.UTC(p.year,p.month-1,p.day,h,m)-off;if(d<=now)d+=864e5;return{d,a,b,ny:`${h}:${String(m).padStart(2,'0')}`}}),nx=Math.min(...r.map(x=>x.d));
+ zones(now,(h,m)=>Date.UTC(p.year,p.month-1,p.day,h,m)-off,f,p.hour*60+p.minute);
+ $('tz').textContent=`Your time now is ${f(now)}. In New York it is ${p.hour}:${String(p.minute).padStart(2,'0')}.`;
+ $('tm').innerHTML=r.map(x=>{const q=Math.ceil((x.d-now)/6e4);return`<div class="${x.d===nx?'nx':''}"><strong>${x.a}</strong><b>${f(x.d)}</b><span>${x.b}. New York ${x.ny}</span><span>in ${Math.floor(q/60)} h ${q%60} min</span></div>`}).join('')}
+const K=[[20,0,22,0,'Asian kill zone','Quiet. Price often makes a small box'],[2,0,5,0,'London kill zone','Often makes the high or low of the day'],[3,0,4,0,'London silver bullet','One hour'],[7,0,10,0,'New York morning kill zone','Continues or turns the London move'],[10,0,11,0,'Morning silver bullet','One hour, after the US stock open'],[10,0,12,0,'London close','Price often pulls back'],[13,30,16,0,'New York afternoon','The last push of the day'],[14,0,15,0,'Afternoon silver bullet','One hour']];
+function zones(now,mk,f,mins){const z=x=>String(x).padStart(2,'0');
+ $('kz').innerHTML=K.map(([a,b,c,d,n,w])=>{const s=mk(a,b),e=mk(c,d),D=new Date(s);return{o:D.getHours()*60+D.getMinutes(),h:`<div class="${mins>=a*60+b&&mins<c*60+d?'now':''}"><strong>${n}</strong><b>${f(s)} to ${f(e)}</b><span>${w}</span><span>New York ${a}:${z(b)} to ${c}:${z(d)}</span></div>`}}).sort((x,y)=>x.o-y.o).map(x=>x.h).join('')}
+function risk(){const r=+$('rk').value,v=Array.from({length:11},(_,i)=>100*(1-r/100)**i),z=v[10];$('ro').textContent=r+'%';
+ $('bars').innerHTML=v.map((x,i)=>`<div style="height:${x*.86}%;${x<50?'background:var(--down)':''}"><span>${Math.round(x)}</span></div>`).join('');
+ $('res').textContent=`You have $${z.toFixed(0)} left. You need to grow it by ${Math.round((100/z-1)*100)}% to get back to $100.`}
+$('rk').oninput=risk;
+const F=['ac','rp','en','sp'];
+function size(){const[a,r,e,p]=F.map(i=>parseFloat($(i).value)),d=Math.abs(e-p),m=a*r/100,n=x=>x.toLocaleString('en-US',{maximumFractionDigits:2});
+ $('sz').textContent=!(a>0&&r>0&&r<=100&&e>0&&p>=0)?'Fill in all four boxes with numbers above zero. Risk can be up to 100%.':!d?'Entry and stop must be different prices.':`You can lose $${n(m)}. The stop is $${n(d)} away. Trade ${(m/d).toLocaleString('en-US',{maximumSignificantDigits:4})} units.`}
+F.forEach(i=>$(i).oninput=size);
+
+function start(d){d=d||{};if(d.rk)$('rk').value=d.rk;F.forEach((i,k)=>{if(d.f?.[k]!=null)$(i).value=d.f[k]});risk();size();clock();setInterval(clock,2e4);gdraw();
+ const h=L.findIndex(l=>'#'+l.id===location.hash||l.g&&location.hash==='#'+l.g);const o=L.findIndex(l=>l.id===d.id);lesson(h>=0?h:Math.max(0,o),o>=0&&(h<0||h===o)?d.st||0:0);
+ const ro=new ResizeObserver(()=>{paint();gdraw();pdraw()});ro.observe($('main'))}
+addEventListener('hashchange',()=>{const h=L.findIndex(l=>'#'+l.id===location.hash||l.g&&location.hash==='#'+l.g);if(h>=0&&h!==li)pick(h)});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({id:cur().id,st,rk:$('rk').value,f:F.map(i=>$(i).value)}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script></body></html>
