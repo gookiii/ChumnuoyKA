@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Trading playground</title>
-<meta name="claude:search" content="An interactive beginner course on ICT / smart money trading ideas. Animated candlestick lessons, each with a quiz question, cover candles, drawing lines, liquidity, structure shift, FVG, IFVG, order blocks, Power of 3, CRT, OTE, key opens, ICT versus SMC and full trades. Also has line-drawing practice on random charts, a tap-the-candle game, session times in the viewer's own time zone a trade size calculator and a losing-streak simulator. A second ICT tab covers draw on liquidity, Judas swing, silver bullet, SMT and the 2022 model, with kill zone times. A third tab explains a CRT + TBS chart indicator: its steps, status words and settings. Another tab shows EMA, RSI, MACD, ADX, Bollinger Bands and relative strength drawn live. The Real chart tab shows a TradingView gold chart and tests three ideas on an exported price file. Sunny yellow look.">
+<meta name="claude:search" content="An interactive beginner course on ICT / smart money trading ideas. Animated candlestick lessons, each with a quiz question, cover candles, drawing lines, liquidity, structure shift, FVG, IFVG, order blocks, Power of 3, CRT, Fibonacci, OTE, key opens, ICT versus SMC and full trades. Also has line-drawing practice on random charts, a tap-the-candle game, session times in the viewer's own time zone a trade size calculator and a losing-streak simulator. A second ICT tab covers draw on liquidity, Judas swing, silver bullet, SMT and the 2022 model, with kill zone times. A third tab explains a CRT + TBS chart indicator: its steps, status words and settings. Another tab shows EMA, RSI, MACD, ADX, Bollinger Bands and relative strength drawn live. The Real chart tab shows a TradingView gold chart and tests three ideas on an exported price file. Sunny yellow look.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap">
 <style>
@@ -92,6 +92,16 @@ svg text{font:700 14px Nunito,system-ui,sans-serif;fill:var(--ink);paint-order:s
 <h3 style="margin-top:36px;font-size:26px">Which chart first?</h3>
 <ol style="font-size:18px;padding-left:24px;margin:12px 0 0"><li>Daily chart: draw the high and the low of yesterday.</li><li>1-hour chart: draw the nearest top and the nearest bottom.</li><li>5-minute chart: draw nothing yet. Wait until price reaches one of your lines, then look for a shift and a gap.</li></ol>
 </div></section>
+<style>
+#fib .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 48px;margin-top:20px;align-items:start}
+#fib label{display:block;font-weight:700;margin-bottom:14px}#fib input{display:block;width:100%;min-height:48px;margin-top:6px;padding:0 14px;font:700 18px Nunito,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:14px}
+#fiR{background:var(--card);border-radius:22px;padding:10px 20px}#fiR div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:2px solid var(--line)}#fiR div:first-child{border:0}#fiR b{font:600 20px/1.3 Fredoka,sans-serif}#fiR .z{color:var(--up)}#fiR .z span{font-weight:700}
+</style>
+<section class="band sun" id="fib" data-g="all"><div class="in"><h2>Fibonacci calculator for gold</h2><p style="margin-top:10px">Type the low and the high of one strong move. The numbers here are only an example.</p>
+<div class="g"><div><div class="row" id="fiD" role="group" aria-label="Direction of the move" style="margin-bottom:16px"><button data-d="1" aria-pressed="true">Move up</button><button data-d="-1" aria-pressed="false">Move down</button></div>
+<label>Low of the move<input id="fiL" type="number" step="any" min="0" inputmode="decimal" value="3600"></label><label>High of the move<input id="fiH" type="number" step="any" min="0" inputmode="decimal" value="3650"></label><p id="fiM" aria-live="polite"></p></div>
+<div id="fiR"></div></div>
+<p style="margin-top:16px;font-size:15px">The green lines are the OTE zone, from 62% to 79%. On TradingView, 70.5% and 79% are not there at first: double-click your Fibonacci drawing and add 0.705 and 0.79 in its settings. 50% is not a real Fibonacci number, but traders use it too.</p></div></section>
 <section class="band" id="compare" data-g="all"><div class="in"><h2>ICT, SMC and CRT tell the same story</h2>
 <p style="margin-top:10px">Stops are taken, price turns, then price runs. Only the names and tools change.</p>
 <table id="cmp"><thead><tr><th scope="col" style="font:700 15px Nunito,sans-serif">What happens</th><th scope="col">ICT</th><th scope="col">SMC</th><th scope="col">CRT</th></tr></thead><tbody>
@@ -369,6 +379,12 @@ const L=[
  m:[box(0,0,3,38,80,'Candle 1','ink'),line(0,0,38,'Bottom','ink'),box(1,4,7,28,52,'Candle 2','down',{d:1}),line(2,0,80,'Top','ink'),box(2,8,11,47,86,'Candle 3','up')],
  r:['Find the range on a big chart.','Look for the entry on a small chart.','Good clues on the small chart: a structure shift and a gap.'],
  q:['Why look at a smaller chart?',['To change the range','To see the turn and find an entry','To trade more often'],1,'The big chart gives the range. The small chart shows the turn happening.']},
+{id:'fibonacci',n:'Fibonacci',t:'Fibonacci: how far did price come back?',kid:'You climb 10 stairs, then step back to rest. Did you go back 4 stairs, 5 or 6?',slots:14,
+ c:[[32,35,24,26],[26,28,20,27],[27,41,26,40],[40,52,38,50],[50,66,49,65],[65,80,64,76],[76,77,66,68],[68,70,56.5,60],[60,66,58,64],[64,65,50,52],[52,54,42,45],[45,57,44,56],[56,70,55,69],[69,83,68,82]],
+ st:[[6,'First you need one strong move. Here price climbs from 20 to 80. That is 60 points. Find the lowest wick and the highest wick.'],[6,'Choose the tool "Fib retracement". For a move up, click the low first, then pull to the high. For a move down, click the high first, then pull to the low.'],[6,'The tool draws the lines for you. 0% is the top, 100% is the bottom. The 50% line means price gave back half: 30 points, so it sits at 50.'],[9,'Price comes back and touches 38.2%. It bounces a little. Is this the floor?'],[11,'No! It falls more and touches 61.8%. Many traders watch this line. Nobody knows before which line will hold.'],[14,'This time price turned at 61.8% and went over the old high. On another day it can fall through every line. So wait for a structure shift before you enter.']],
+ m:[tag(0,1,20,'Low',{d:1,to:1}),tag(0,5,80,'High',{to:1}),line(2,5,80,'0%','ink'),line(2,5,57.1,'38.2%','a'),line(2,5,50,'50%','ink'),line(2,5,42.9,'61.8%','b'),line(2,5,32.8,'78.6%','a'),line(2,5,20,'100%','ink'),tag(3,8.6,66,'Touch',{to:3}),tag(4,10,42,'Touch',{d:1})],
+ r:['Move up: click the low, then the high.','Move down: click the high, then the low.','Start and end at the tips of the wicks.','The lines show places to look, not places to buy.'],
+ q:['Gold climbs from 3,600 to 3,650. Where is the 50% line?',['3,640','3,625','3,610'],1,'The move is 50 points. Half of it is 25, and 3,650 minus 25 is 3,625.']},
 {id:'ote',n:'OTE',t:'Optimal trade entry: wait for the sale',kid:'Do not buy the toy at its highest price. Wait for the discount.',slots:13,
  c:[[30,33,22,24],[24,27,20,26],[26,42,25,41],[41,58,40,57],[57,72,55,71],[71,80,69,76],[76,77,62,64],[64,66,50,52],[52,54,41,43],[43,47,35,46],[46,62,45,61],[61,78,60,77],[77,92,76,90]],
  st:[[6,'Price makes a strong move from a low to a high. It is late now. Buying here is expensive.'],[6,'Cut the move in half. The top half is premium, which means expensive. The bottom half is discount, which means cheap.'],[6,'Now measure how far price comes back. The area from 62% to 79% back is the OTE zone. The Fibonacci tool on your chart draws it for you.'],[10,'Price falls into the zone. A buyer here gets a cheaper price and a smaller distance to the stop, which goes under the low.'],[13,'Here price went up to a new high. If it falls below the swing low, the idea is wrong.']],
@@ -706,6 +722,13 @@ function ptap(e){const v=e.target.dataset?.i;if(v===undefined)return;const i=+v,
 $('pr').onclick=ptap;$('pr').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const i=e.target.dataset.i;ptap(e);$('pr').querySelector(`[data-i="${i}"]`)?.focus()}};
 $('pnew').onclick=()=>{P=gen();hitp=new Set;$('pmsg').textContent='';pdraw()};
 $('pshow').onclick=()=>{hitp=new Set(P.w.map(w=>w.i));$('pmsg').textContent=fin;pdraw()};
+
+// Fibonacci calculator
+let fd=1;function fib(){const l=parseFloat($('fiL').value),h=parseFloat($('fiH').value),ok=l>0&&h>l,f=x=>x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),at=q=>fd>0?h-q*(h-l):l+q*(h-l);
+ [...$('fiD').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===fd));$('fiR').hidden=!ok;if(!ok)return $('fiM').textContent='The high must be bigger than the low.';
+ $('fiM').textContent=`The move is ${f(h-l)} points. ${fd>0?'For a buy idea, wait for price to fall into the zone. The idea is wrong below '+f(l):'For a sell idea, wait for price to climb into the zone. The idea is wrong above '+f(h)}.`;
+ $('fiR').innerHTML=[[0,'0%, end of the move'],[.236,'23.6%'],[.382,'38.2%'],[.5,'50%, half'],[.62,'62%, zone starts',1],[.705,'70.5%, middle of the zone',1],[.79,'79%, zone ends',1],[1,'100%, start of the move']].map(([q,n,z])=>`<div class="${z?'z':''}"><span>${n}</span><b>${f(at(q))}</b></div>`).join('')}
+$('fiL').oninput=$('fiH').oninput=fib;$('fiD').onclick=e=>{const b=e.target.closest('button');if(b){fd=+b.dataset.d;fib()}};fib();
 
 const T=[[0,0,'Midnight open','The starting line of the day'],[2,0,'London morning begins','Busy time, about 3 hours'],[7,0,'New York morning begins','Busy time, about 3 hours'],[8,30,'US news time','Big jumps can happen here'],[9,30,'US stock market opens','Another starting line']];
 function clock(){const n=new Date,p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(n).forEach(x=>p[x.type]=+x.value);

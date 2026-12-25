@@ -2,7 +2,7 @@
 
 Trading playground: a beginner website that teaches chart reading with animated candle lessons.
 
-- **Lessons:** candles, drawing lines, liquidity, FVG, order blocks, CRT, OTE and more
+- **Lessons:** candles, drawing lines, liquidity, FVG, order blocks, CRT, Fibonacci, OTE and more
 - **ICT:** draw on liquidity, Judas swing, silver bullet, SMT, 2022 model
 - **Indicators:** EMA, RSI, MACD, ADX, Bollinger Bands and relative strength
 - **My indicator:** how a CRT + TBS indicator works, step by step
