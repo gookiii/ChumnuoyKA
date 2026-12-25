@@ -51,7 +51,7 @@ svg text{font:700 14px Nunito,system-ui,sans-serif;fill:var(--ink);paint-order:s
 #tv{height:clamp(440px,72vh,680px);background:var(--card);border-radius:22px;overflow:hidden;margin-top:14px;padding:8px;display:flex;flex-direction:column}#tv .tradingview-widget-container{flex:1;height:100%;width:100%}
 #tvb{margin-top:20px}#tvm{padding:clamp(16px,4vw,40px);font-size:19px}#tvm a,.lk a{color:inherit;font-weight:700}
 </style>
-<div data-g="real"><div class="row" id="tvb" role="group" aria-label="Market"><button data-y="CAPITALCOM:XAUUSD">Gold</button><button data-y="CAPITALCOM:EURUSD">EURUSD</button><button data-y="CAPITALCOM:BTCUSD">Bitcoin</button><span style="flex:1"></span><button data-v="15">15 minutes</button><button data-v="60">1 hour</button><button data-v="240">4 hours</button></div>
+<div data-g="real"><div class="row" id="tvb" role="group" aria-label="Candle time"><button data-v="15">15 minutes</button><button data-v="60">1 hour</button><button data-v="240">4 hours</button></div>
 <div id="tv"></div>
 <p class="lk" style="margin-top:10px;font-size:15px">Chart by <a href="https://www.tradingview.com/symbols/XAUUSD/?exchange=CAPITALCOM" rel="noopener nofollow" target="_blank">TradingView</a>, prices from Capital.com. Prices here are a guide and can be a little different from your trading account. Your own Pine indicators cannot load in this box.</p></div>
 </div></header>
@@ -260,8 +260,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
 <li style="margin-bottom:10px">Press 4 hours. Add the EMA from Indicators and set its length to 200. Is price above or below it?</li>
 <li style="margin-bottom:10px">Press 1 hour. Find the nearest mountain top and valley bottom. Those are your two lines.</li>
 <li style="margin-bottom:10px">Press 15 minutes. Do nothing until price reaches a line. Then look for a sweep and a shift.</li></ol></div></section>
-<section class="band pale" data-g="real" id="tester"><div class="in"><h2>Test an idea with real prices</h2>
-<p style="margin-top:10px">On TradingView, open your chart, scroll left to load more candles, then choose "Export chart data" (or "Download chart data") from the menu at the top. TradingView may ask for a paid plan. Put the CSV file here. It stays on your device.</p>
+<section class="band pale" data-g="real" id="tester"><div class="in"><h2>Test an idea with real gold prices</h2>
+<p style="margin-top:10px">On TradingView, open your gold chart, scroll left to load more candles, then choose "Export chart data" (or "Download chart data") from the menu at the top. TradingView may ask for a paid plan. Put the CSV file here. It stays on your device.</p>
 <div id="rf"><label>Your CSV file<input id="rfile" type="file" accept=".csv,text/csv,text/plain"></label>
 <label>Idea<select id="ri"><option value="crt">CRT: three candles</option><option value="sweep">Sweep of an old top or bottom</option><option value="dip">DIP: back to the 20 EMA</option></select></label>
 <label>Direction<select id="rd"><option value="1">Only with the 200 EMA</option><option value="0">Both ways</option></select></label>
@@ -430,15 +430,15 @@ L.push(
  q:['RSI is below 30 and price is under the 200 EMA. What is the careful choice?',['Buy, because it is cheap','Wait for a structure shift','Buy more each time it falls'],1,'Price can stay oversold for a long time. The shift is the first sign that sellers are getting tired.']});
 
 // real chart: TradingView's own box, loaded only when this tab opens
-let sy='CAPITALCOM:XAUUSD',iv='15',shown='';
-function tv(){[...$('tvb').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===sy||b.dataset.v===iv));
+const sy='CAPITALCOM:XAUUSD';let iv='15',shown='';
+function tv(){[...$('tvb').querySelectorAll('button')].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===iv));
  const T=document.documentElement.dataset.theme,dark=T?T==='dark':matchMedia('(prefers-color-scheme: dark)').matches,key=sy+iv+dark;if(shown===key)return;shown=key;
  const z=Intl.DateTimeFormat().resolvedOptions().timeZone,box=$('tv');box.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div></div>';
  const no=()=>{if(shown===key&&!box.querySelector('iframe')){shown='';box.innerHTML='<p id="tvm">The live chart cannot open here. Open it on <a href="https://chumnuoyka.vercel.app/#real-chart" target="_blank" rel="noopener">chumnuoyka.vercel.app</a>. If you are already there, check your internet or your ad blocker.</p>'}};
  const e=document.createElement('script');e.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';e.async=true;e.onerror=no;
- e.textContent=JSON.stringify({autosize:true,symbol:sy,interval:iv,timezone:/Phnom_Penh|Saigon|Ho_Chi_Minh|Vientiane/.test(z)?'Asia/Bangkok':z||'Etc/UTC',theme:dark?'dark':'light',style:'1',locale:'en',allow_symbol_change:true,hide_side_toolbar:false,save_image:true,calendar:false,support_host:'https://www.tradingview.com'});
+ e.textContent=JSON.stringify({autosize:true,symbol:sy,interval:iv,timezone:/Phnom_Penh|Saigon|Ho_Chi_Minh|Vientiane/.test(z)?'Asia/Bangkok':z||'Etc/UTC',theme:dark?'dark':'light',style:'1',locale:'en',allow_symbol_change:false,hide_side_toolbar:false,save_image:true,calendar:false,support_host:'https://www.tradingview.com'});
  box.firstChild.append(e);setTimeout(no,9000)}
-$('tvb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.y)sy=b.dataset.y;else iv=b.dataset.v;tv()};
+$('tvb').onclick=e=>{const b=e.target.closest('button');if(!b)return;iv=b.dataset.v;tv()};
 
 // tester. A signal uses finished candles only; the trade starts at the next candle's open
 const RULE={crt:'Rule: candle 2 pokes out of candle 1 and closes back inside. Enter at the next open. Stop at the end of the poke. Target at the other side of candle 1. Trades with less reward than risk are skipped. This is CRT on one chart, not a copy of your CRT + TBS indicator.',sweep:'Rule: a candle pokes past the last mountain top or valley bottom and closes back. Enter at the next open. Stop at the end of the poke. Target is 2 times the risk.',dip:'Rule: strong trend (ADX 25 or more), price touches the 20 EMA and closes back on the right side. Always with the 200 EMA. Enter at the next open. Stop past the last 3 candles. Target is 2 times the risk.'};
@@ -468,7 +468,7 @@ const rr1=x=>(x>0?'+':'')+(Math.round(x*10)/10||0)+'R',sum=a=>a.reduce((x,y)=>x+
 function rrun(){$('rule').textContent=RULE[$('ri').value];$('rd').disabled=$('ri').value==='dip';if(!P0)return;const cost=Math.max(0,parseFloat($('rk2').value)||0),z=test(P0.c,$('ri').value,$('rd').value==='1',cost);RT=z.T;EE=z.e2;ci=0;
  const r=RT.map(x=>x.r),n=r.length,w=r.filter(x=>x>0),S=sum(r),h=n>>1;let a=0,top=0,dd=0,run=0,mx=0;r.forEach(x=>{a+=x;top=Math.max(top,a);dd=Math.max(dd,top-a);run=x<=0?run+1:0;mx=Math.max(mx,run)});
  $('rout').hidden=false;$('tsec').hidden=!n;$('rn').innerHTML=[[n,'trades'],[n?Math.round(w.length/n*100)+'%':'-','winning trades'],[n?rr1(S):'-','total after cost'],[n?(S>0?'+':'')+(S/n).toFixed(2)+'R':'-','average trade'],[mx,'longest losing row'],[n?'-'+(Math.round(dd*10)/10)+'R':'-','deepest fall']].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('');
- const A=sum(r.slice(0,h)),B=sum(r.slice(h));$('rv').textContent=(P0.demo?'Made-up candles, not a real result. ':'')+(!n?'This idea found no trades here.':n<30?`Only ${n} trades. That is too few to judge. Load more candles.`:S<=0?`This idea lost ${rr1(-S).replace('+','')} here. Do not trade it.`:`First half ${rr1(A)}, second half ${rr1(B)}. ${A>0&&B>0?'Both halves are up. Now try it on demo.':'Only one half is up, so it is not steady.'}`)+(n&&!cost?' Your cost is 0, so real life will be worse.':'')+(cost>P0.c.map(q=>q[1]-q[2]).sort((x,y)=>x-y)[P0.c.length>>1]?' Your cost is bigger than a normal candle here. Check it: for EURUSD it is a tiny number, like 0.0001.':'');
+ const A=sum(r.slice(0,h)),B=sum(r.slice(h));$('rv').textContent=(P0.demo?'Made-up candles, not a real result. ':'')+(!n?'This idea found no trades here.':n<30?`Only ${n} trades. That is too few to judge. Load more candles.`:S<=0?`This idea lost ${rr1(-S).replace('+','')} here. Do not trade it.`:`First half ${rr1(A)}, second half ${rr1(B)}. ${A>0&&B>0?'Both halves are up. Now try it on demo.':'Only one half is up, so it is not steady.'}`)+(n&&!cost?' Your cost is 0, so real life will be worse.':'')+(cost>P0.c.map(q=>q[1]-q[2]).sort((x,y)=>x-y)[P0.c.length>>1]?' Your cost is bigger than a normal candle here. Check the number.':'');
  rline();tdraw()}
 function rline(){const v=$('rc'),w=v.clientWidth,h=190;if(!w||!RT.length){v.innerHTML='';return}let t=0;const a=[0,...RT.map(x=>t+=x.r)],lo=Math.min(...a),hi=Math.max(...a),X=i=>8+i*(w-90)/(a.length-1),Y=x=>16+(hi-x)/((hi-lo)||1)*(h-32),c=t<0?'var(--down)':'var(--up)';
  v.innerHTML=`<path d="M8 ${Y(0)}H${w-76}" stroke="var(--soft)" stroke-dasharray="5 5"/><polyline points="${a.map((x,i)=>X(i).toFixed(1)+','+Y(x).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/><text x="${w-74}" y="${Y(t)+5}">${rr1(t)}</text>`}
@@ -594,7 +594,7 @@ let li=0,st=0,t=0,auto=false,slow=false,last=0,raf=0,wait=0,done=new Set;
 try{done=new Set(JSON.parse(localStorage.getItem('tp-done')||'[]'))}catch{}
 const HEAD={all:['Trading playground','Watch the price move, one small step at a time. Press Next when you understand.'],
  ict:['ICT, step by step','Five ideas that make ICT different: the magnet, the clock and the recipe. Finish the Lessons tab first if sweep, shift or gap are new words.'],
- real:['Real chart','This is the real market, moving now. Practise your lines here, then test an idea with real past prices.'],
+ real:['Real gold chart','This is the real gold market (XAUUSD, Capital.com). Practise your lines here, then test an idea with real past prices.'],
  ind:['Indicators, made simple','Eight famous tools do only five jobs. Watch each line being calculated while the candles move.'],
  my:['My CRT + TBS indicator','See what the indicator is waiting for at each step. The black box shows the word you would read on its dashboard.']};
 let real=false;const tabNow=()=>real?'real':cur().g||'all';
