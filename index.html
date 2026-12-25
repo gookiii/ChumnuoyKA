@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Trading playground</title>
-<meta name="claude:search" content="An interactive beginner course on ICT / smart money trading ideas. Animated candlestick lessons, each with a quiz question, cover candles, drawing lines, liquidity, structure shift, FVG, IFVG, order blocks, Power of 3, CRT, OTE, key opens, ICT versus SMC and full trades. Also has line-drawing practice on random charts, a tap-the-candle game, session times in the viewer's own time zone a trade size calculator and a losing-streak simulator. A second ICT tab covers draw on liquidity, Judas swing, silver bullet, SMT and the 2022 model, with kill zone times. A third tab explains a CRT + TBS chart indicator: its steps, status words and settings. Sunny yellow look.">
+<meta name="claude:search" content="An interactive beginner course on ICT / smart money trading ideas. Animated candlestick lessons, each with a quiz question, cover candles, drawing lines, liquidity, structure shift, FVG, IFVG, order blocks, Power of 3, CRT, OTE, key opens, ICT versus SMC and full trades. Also has line-drawing practice on random charts, a tap-the-candle game, session times in the viewer's own time zone a trade size calculator and a losing-streak simulator. A second ICT tab covers draw on liquidity, Judas swing, silver bullet, SMT and the 2022 model, with kill zone times. A third tab explains a CRT + TBS chart indicator: its steps, status words and settings. Another tab shows EMA, RSI, MACD, ADX, Bollinger Bands and relative strength drawn live. Sunny yellow look.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1808);--sun:light-dark(#ffcf33,#3a3006);--card:light-dark(#fff,#1b1808);--ink:light-dark(#221c05,#fdf3cf);--soft:light-dark(#5d5535,#cfc393);--line:light-dark(#e6dfc4,#4b421a);--up:light-dark(#0a8f7a,#3fd0b5);--down:light-dark(#d8412f,#ff7f6b);--pale:light-dark(#fff6d6,#2a2309)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1808);--sun:light-dark(#ffcf33,#3a3006);--card:light-dark(#fff,#1b1808);--ink:light-dark(#221c05,#fdf3cf);--soft:light-dark(#5d5535,#cfc393);--line:light-dark(#e6dfc4,#4b421a);--up:light-dark(#0a8f7a,#3fd0b5);--down:light-dark(#d8412f,#ff7f6b);--pale:light-dark(#fff6d6,#2a2309);--a:light-dark(#1f66c9,#82b7ff);--b:light-dark(#a8328a,#f295d6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
@@ -34,8 +34,8 @@ svg text{font:700 14px Nunito,system-ui,sans-serif;fill:var(--ink);paint-order:s
 .kid{color:var(--soft)}
 </style>
 <header class="band sun" id="learn"><div class="in">
-<style>#tabs{display:flex;gap:10px;margin-bottom:22px}#tabs button{font-size:18px;min-width:110px}.t-all [data-g]:not([data-g=all]),.t-ict [data-g]:not([data-g=ict]),.t-my [data-g]:not([data-g=my]){display:none}#tabs{flex-wrap:wrap}#dash{justify-self:start;background:var(--ink);color:var(--card);border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px}#dash[hidden]{display:none}</style>
-<div id="tabs" role="group" aria-label="Choose a part"><button data-t="all" aria-pressed="true">Lessons</button><button data-t="ict" aria-pressed="false">ICT</button><button data-t="my" aria-pressed="false">My indicator</button></div>
+<style>#tabs{display:flex;gap:10px;margin-bottom:22px}#tabs button{font-size:18px;min-width:110px}.t-all [data-g]:not([data-g=all]),.t-ict [data-g]:not([data-g=ict]),.t-my [data-g]:not([data-g=my]),.t-ind [data-g]:not([data-g=ind]){display:none}svg.ch.tall{height:clamp(360px,54vw,490px)}#tabs{flex-wrap:wrap}#dash{justify-self:start;background:var(--ink);color:var(--card);border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px}#dash[hidden]{display:none}</style>
+<div id="tabs" role="group" aria-label="Choose a part"><button data-t="all" aria-pressed="true">Lessons</button><button data-t="ict" aria-pressed="false">ICT</button><button data-t="ind" aria-pressed="false">Indicators</button><button data-t="my" aria-pressed="false">My indicator</button></div>
 <h1 id="h1">Trading playground</h1>
 <p id="intro" style="margin-top:10px">Watch the price move, one small step at a time. Press Next when you understand.</p>
 <nav class="scroll" id="pick" aria-label="Lessons"></nav>
@@ -197,6 +197,31 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
 @media(max-width:720px){#sx{order:-1;top:8px;z-index:2;border:2px solid var(--ink)}}
 #care{margin:18px 0 0;padding-left:24px;font-size:18px}#care li{margin-bottom:18px;max-width:64ch}#care b{display:block;font:600 21px/1.25 Fredoka,sans-serif;margin-bottom:4px}
 </style>
+<style>
+#job{list-style:none;margin:20px 0 0;padding:0}#job li{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:4px 28px;padding:16px 0;border-top:2px solid var(--ink)}#job b{font:600 22px/1.2 Fredoka,sans-serif}#job span{display:block}#job small{font-size:15px;color:var(--soft)}
+@media(max-width:560px){#job li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sun" data-g="ind"><div class="in"><h2>All 8 tools on one page</h2><ul id="job">
+<li><b>10 EMA</b><div><span>Follows price closely. Good for the short view, but it changes its mind often.</span><small>Length 10</small></div></li>
+<li><b>20 EMA</b><div><span>A little slower. In a good trend, price often comes back to it.</span><small>Length 20</small></div></li>
+<li><b>200 EMA</b><div><span>The big river. Price above it: long-term up. Price below it: long-term down.</span><small>Length 200. Learn this one first.</small></div></li>
+<li><b>RSI</b><div><span>A speed meter from 0 to 100. Above 70 is fast up. Below 30 is fast down.</span><small>Length 14, levels 70 and 30</small></div></li>
+<li><b>MACD</b><div><span>The space between a fast and a slow average. A cross says the speed is changing.</span><small>12, 26, 9</small></div></li>
+<li><b>ADX</b><div><span>How strong the trend is, up or down. Many traders call above 25 strong and below 20 weak.</span><small>Length 14</small></div></li>
+<li><b>Bollinger Bands</b><div><span>A rubber band around price. Tight is quiet. Wide is wild.</span><small>Length 20, width 2</small></div></li>
+<li><b>RS (relative strength)</b><div><span>A race: one stock against the market. This is not RSI!</span><small>On TradingView, type the stock, a slash, then the index, for example NASDAQ:AAPL/SP:SPX</small></div></li>
+</ul></div></section>
+<section class="band" data-g="ind"><div class="in"><h2>Three traps</h2><dl class="words">
+<div><dt>They are late</dt><dd>Every tool here is made from past prices. It tells you what happened, not what will happen.</dd></div>
+<div><dt>They copy each other</dt><dd>EMA, MACD and RSI use the same prices. If all three say up, that is closer to one opinion than three.</dd></div>
+<div><dt>Too many lines</dt><dd>With 8 tools, one always agrees with what you hope. Use one or two.</dd></div>
+</dl></div></section>
+<section class="band pale" data-g="ind"><div class="in"><h2>Use them with your CRT indicator</h2><ol style="font-size:18px;padding-left:24px;margin:18px 0 0;max-width:66ch">
+<li style="margin-bottom:12px"><b>Direction:</b> open the 4-hour chart with the 200 EMA. Price above it: look only for buys. Price below it: look only for sells.</li>
+<li style="margin-bottom:12px"><b>Entry:</b> go to the 15-minute chart and let the CRT indicator do its job. Do not add RSI or MACD for the entry.</li>
+<li style="margin-bottom:12px"><b>Test it:</b> take 50 demo signals. Mark each one "with the river" or "against the river". Then compare the two groups.</li></ol>
+<p>This rule will also skip some winning trades. Your 50 signals will show if it helps you or not.</p></div></section>
+
 <section class="band sun" data-g="my" id="status"><div class="in"><h2>What is the dashboard telling me?</h2><p style="margin-top:10px">Tap the word you see on your chart.</p>
 <div id="sts"><div id="sb"></div><div id="sx" aria-live="polite"><h3 id="sn"></h3><p id="sm"></p><p><b>What to do:</b> <span id="sd"></span></p></div></div></div></section>
 <section class="band" data-g="my" id="be-careful"><div class="in"><h2>Be careful: the win rate can look too good</h2><ol id="care">
@@ -315,6 +340,56 @@ const L=[
  r:['Every pattern fails sometimes.','Never move a stop further away.','If wins are 2.4 times your risk, you break even at about 3 wins in 10, before costs.'],
  q:['Price is near your stop. What do you do?',['Move the stop lower','Add more money','Leave the stop where it is'],2,'You chose the stop with a calm mind. Trust that plan.']}];
 
+// the tools: real formulas, run on made-up prices. N hidden candles come first so the lines have settled
+const N=280;
+function series(seed,segs){let a=seed>>>0,p=100;const u=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},c=[];
+ for(const[n,d,v]of segs)for(let i=0;i<n;i++){const e=p+d+v*(u()+u()+u()-1.5);c.push([p,Math.max(p,e)+u()*v*.5,Math.min(p,e)-u()*v*.5,e]);p=e}return c}
+const cl=c=>c.map(x=>x[3]);
+function ema(v,n){let e=v[0];return v.map(x=>e+=(x-e)*2/(n+1))}
+function wil(v,n){let e=v[0];return v.map(x=>e+=(x-e)/n)}
+function rsi(c,n=14){const p=cl(c),d=p.map((x,i)=>i?x-p[i-1]:0),g=wil(d.map(x=>Math.max(x,0)),n),l=wil(d.map(x=>Math.max(-x,0)),n);return g.map((x,i)=>x+l[i]?100*x/(x+l[i]):50)}
+function macd(c){const p=cl(c),a=ema(p,12),b=ema(p,26),m=a.map((x,i)=>x-b[i]),s=ema(m,9);return{m,s,h:m.map((x,i)=>x-s[i])}}
+function adx(c,n=14){const f=k=>wil(c.map((x,i)=>{if(!i)return 0;const q=c[i-1],u=x[1]-q[1],d=q[2]-x[2];return k===0?Math.max(x[1],q[3])-Math.min(x[2],q[3]):k>0?(u>d&&u>0?u:0):(d>u&&d>0?d:0)}),n),t=f(0),u=f(1),d=f(-1);
+ return wil(t.map((_,i)=>u[i]+d[i]?100*Math.abs(u[i]-d[i])/(u[i]+d[i]):0),n)}
+function bands(c,n=20){const p=cl(c);return p.map((_,i)=>{const w=p.slice(Math.max(0,i-n+1),i+1),m=w.reduce((a,b)=>a+b)/w.length,s=Math.sqrt(w.reduce((a,b)=>a+(b-m)**2,0)/w.length);return[m+2*s,m,m-2*s]})}
+const vis=a=>a.slice(N),of=(c,i,k)=>c[N+i][k];
+const E1=series(4,[[280,.12,3],[14,1.5,3],[7,-1.3,2],[15,1.6,3]]),E2=series(4,[[280,.02,3],[4,0,2],[16,1.7,2.6],[4,0,2],[12,-1.8,2.6]]),E3=series(30,[[280,0,3],[16,0,3],[20,-1.7,2.6]]),E4=series(5,[[262,0,4],[18,0,1.4],[14,0,1.1],[22,1.5,3]]),E6=series(85,[[280,.03,3],[4,0,2],[14,-1.9,2.6],[4,1.2,2],[14,-1.6,2.8]]);
+const E5=series(81,[[280,0,0],[12,1,1.8],[12,.1,1.8],[12,.45,1.8]]),M5=series(81+7,[[280,0,0],[12,1,1.4],[12,-1.1,1.4],[12,1.7,1.4]]),RS5=cl(E5).map((x,i)=>100*x/M5[i][3]);
+const eL=(c,n,k,s)=>({v:vis(ema(cl(c),n)),k,l:n+' EMA',s}),rs2=rsi(E2),mc=macd(E2),ad=adx(E3),bn=bands(E4),rs6=rsi(E6),mm=Math.max(...vis(mc.m).map(Math.abs),...vis(mc.s).map(Math.abs))*1.15;
+const rp=(v,o)=>({l:'RSI',lines:[{v:vis(v),k:'b'}],lv:[70,30],lo:0,hi:100,...o});
+L.push(
+{g:'ind',id:'ind-ema',n:'Which way? EMA',t:'EMA: which way is price going?',kid:'Three dogs follow you. A small fast one, a medium one, and a very old slow one.',slots:36,c:vis(E1),ov:[eL(E1,10,'a',0),eL(E1,20,'b',1),eL(E1,200,'ink',2)],
+ st:[[14,'EMA means exponential moving average: an average price where the newest candles count more. The 10 EMA stays very close to price, like a fast little dog.'],[14,'The 20 EMA is slower and smoother. It does not turn at every small candle.'],[14,'The 200 EMA is the old slow dog. It shows the long road. Price is above it, so the long-term direction is up.'],[23,'Now price falls and closes under both small lines. Is the trend over? The 200 EMA is still far below, so the long road still points up.'],[36,'Here price went up again. The small lines changed their mind twice, the big one never did. But being slow also means it notices a real turn very late.']],
+ m:[tag(3,20,of(E1,20,2),'Dip',{d:1})],
+ r:['Small number: fast, but nervous.','Big number: calm, but late.','Learn the 200 EMA first. It answers: buy side or sell side?'],
+ q:['Price is above the 200 EMA. What does it say?',['Buy right now','The long-term direction is up','Price must fall soon'],1,'It gives the direction only. It does not tell you when to enter.']},
+{g:'ind',id:'ind-speed',n:'How fast? RSI, MACD',t:'RSI and MACD: how fast is price moving?',kid:'A speed meter in a car. A fast car can stay fast for a long time.',slots:36,c:vis(E2),
+ subs:[rp(rs2,{s:0,to:2}),{s:3,l:'MACD',lines:[{v:vis(mc.m),k:'a',l:'MACD'},{v:vis(mc.s),k:'b',l:'Signal'}],bars:vis(mc.h),lv:[0],lo:-mm,hi:mm}],
+ st:[[8,'RSI is a speed meter from 0 to 100. High means price rose more than it fell in the last candles. Low means the opposite.'],[12,'RSI goes above 70. People call this overbought. It only means price went up fast.'],[22,'Look: price kept rising while RSI stayed above 70. A person who sold at the first touch sold too early.'],[22,'Now the MACD. It has two lines. The bars show the space between them. Green bars: MACD is above its signal line.'],[28,'MACD crosses under its signal line. The speed is turning down. But price made its top 4 candles before that. MACD is late.'],[36,'Here price kept falling after the cross. In a sleepy market the lines cross again and again, and most crosses mean nothing.']],
+ m:[{t:'sub',s:1,to:2,x:10,v:rs2[N+10],l:'Above 70'},tag(2,21,of(E2,21,1),'Top'),tag(4,21,of(E2,21,1),'Top'),{t:'sub',s:4,x:25,v:mc.m[N+25],l:'Cross'}],
+ r:['RSI above 70 is not a sell signal.','A MACD cross comes after the turn.','RSI and MACD often say the same thing. You need only one.'],
+ q:['RSI is at 75 in a strong rise. What does it mean?',['Price went up fast','Price must fall now','The indicator is broken'],0,'It is only speed. Price can keep rising for a long time.']},
+{g:'ind',id:'ind-strength',n:'How strong? ADX',t:'ADX: how strong is the wind?',kid:'The flag tells you how strong the wind is. It does not tell you where it blows.',slots:36,c:vis(E3),subs:[{s:0,l:'ADX',lines:[{v:vis(ad),k:'a'}],lv:[25],lo:0,hi:70}],
+ st:[[16,'Price goes nowhere, and ADX stays low, under 20. The wind is weak. Trend tools often fail in a market like this.'],[21,'Price starts to run and ADX climbs above 25. The wind is getting strong. It noticed a few candles after the move began.'],[36,'Now look carefully. ADX goes up, but price goes DOWN! ADX shows how strong the trend is, not its direction.'],[36,'So use ADX to ask: is there a trend at all? Then use another tool, like the 200 EMA, to ask: which way?']],
+ m:[{t:'sub',s:1,x:20,v:ad[N+20],l:'Above 25'}],
+ r:['Low ADX: sleepy market.','High ADX: strong trend, up or down.','The numbers 20 and 25 are habits, not laws.'],
+ q:['ADX is rising. What do you know?',['Price is going up','The trend is getting stronger','Price will turn'],1,'It can be a strong rise or a strong fall. ADX does not say which.']},
+{g:'ind',id:'ind-wild',n:'How wild? Bollinger',t:'Bollinger Bands: how wild is price?',kid:'A rubber band around price. It gets tight when price sleeps and wide when price jumps.',slots:36,c:vis(E4),ov:[{v:vis(bn).map(x=>x[0]),k:'a',l:'Upper',s:0},{v:vis(bn).map(x=>x[1]),k:'ink',l:'Middle',s:0,w:1.5,da:1},{v:vis(bn).map(x=>x[2]),k:'a',l:'Lower',s:0}],
+ st:[[14,'The middle line is the average of 20 candles. The two outside lines move apart when price is wild and come together when it is quiet. This is quiet: a squeeze.'],[18,'A candle closes outside the upper band, and the band opens wide. Price woke up.'],[36,'Price keeps touching the upper band while it climbs. So a touch does not mean "too high, sell now".'],[36,'A squeeze says a bigger move may come. It does not say which way. The first jump can also be a fake.']],
+ m:[tag(0,8,of(E4,8,1)+3,'Squeeze',{to:0}),tag(1,17,of(E4,17,1)+1,'Wakes up',{to:1})],
+ r:['Tight band: quiet. Wide band: wild.','Touching a band is not a signal by itself.','A squeeze does not tell you the direction.'],
+ q:['The bands are very tight. What may come?',['A bigger move, up or down','Always a rise','Always a fall'],0,'Quiet times often end with a bigger move, but the band cannot tell you which way.']},
+{g:'ind',id:'ind-rs',n:'Who wins? RS',t:'RS: a race between a stock and the market',kid:'Two children run. We do not ask "is he fast?" We ask "is he faster than the other?"',slots:36,c:vis(E5),ov:[{v:vis(cl(M5)),k:'a',l:'Market',s:0}],subs:[{s:0,l:'RS line',lines:[{v:vis(RS5),k:'b'}],lo:Math.min(...vis(RS5))-3,hi:Math.max(...vis(RS5))+3}],
+ st:[[12,'The candles are one stock. The blue line is the whole market. Both rise together, so the RS line is almost flat. Nobody is winning.'],[24,'The market falls, but the stock stays where it is. The RS line goes up! The stock is stronger, even though its price did not rise.'],[36,'Now the stock rises, but the market rises much faster. The RS line falls. The price is up, but the stock is losing the race.'],[36,'RS is mostly for stocks. For forex or gold you can skip it. And remember: RS and RSI are two different tools.']],
+ m:[],
+ r:['RS line up: the stock beats the market.','RS line down: the market beats the stock.','RS compares two things. RSI looks at only one.'],
+ q:['A stock rises 2%. The market rises 5%. What does the RS line do?',['It goes up','It goes down','It stays flat'],1,'The stock rose, but less than the market, so it lost the race.']},
+{g:'ind',id:'ind-wrong',n:'A wrong signal',t:'When the tool is wrong',kid:'The ice cream is cheap today. Tomorrow it is cheaper. And the next day, cheaper again.',slots:36,c:vis(E6),ov:[eL(E6,200,'ink',4)],subs:[rp(rs6,{s:0})],
+ st:[[12,'Price falls fast and RSI goes below 30. People call this oversold. A friend says: "It is cheap now, buy!"'],[17,'But price keeps falling. RSI stays low. Cheap became cheaper.'],[22,'A small bounce comes. RSI goes up a little. It looks like the floor is here.'],[36,'Then price falls again and makes new lows. Below 30 was not a floor. It only said: price is falling fast.'],[36,'What could help? Soon after "Buy?", price dropped under the 200 EMA, so the long road pointed down. The bounce stopped there too. And there was no structure shift. Wait for the turn before you buy.']],
+ m:[{t:'sub',s:0,x:11,v:rs6[N+11],l:'Below 30',d:1},tag(0,11,of(E6,11,1),'Buy?'),tag(3,35,of(E6,35,2),'Lower',{d:1})],
+ r:['Oversold does not mean "buy".','First direction, then turn, then entry.','One tool alone is not a plan.'],
+ q:['RSI is below 30 and price is under the 200 EMA. What is the careful choice?',['Buy, because it is cheap','Wait for a structure shift','Buy more each time it falls'],1,'Price can stay oversold for a long time. The shift is the first sign that sellers are getting tired.']});
+
 const inv=a=>a.map(([o,h,l,c])=>[100-o,100-l,100-h,100-c]);
 L.push(
 {g:'ict',id:'ict-draw',n:'The magnet',t:'Draw on liquidity: the magnet',kid:'Price is like a paper clip. Candy piles are magnets.',slots:11,
@@ -388,8 +463,9 @@ function stat(n){const x=SF[n];$('sn').textContent=x[0];$('sm').textContent=x[1]
 {let n=0;$('sb').innerHTML=S.map(([h,a])=>`<p>${h}</p>`+a.map(x=>`<button data-n="${n++}">${x[0]}</button>`).join('')).join('')}
 $('sb').onclick=e=>{const b=e.target.closest('button');if(b)stat(+b.dataset.n)};stat(4);
 
-function geo(svg,L){const w=svg.clientWidth||600,h=svg.clientHeight||300,all=[...L.c,...L.c2||[]].flat(),lo=Math.min(...all)-9,hi=Math.max(...all)+9,R=L.m?.some(m=>m.mg||m.t==='line')?(w<480?82:94):6,s=(w-R-6)/L.slots;
- return{w,h,s,R,x:i=>6+s*(i+.5),y:p=>h-6-(p-lo)/(hi-lo)*(h-12),bw:Math.min(s*.62,64)}}
+const on=(L,a)=>(a||[]).filter(u=>L!==cur()||u.s<=st&&(u.to??99)>=st);
+function geo(svg,L){const w=svg.clientWidth||600,H=svg.clientHeight||300,h=L.subs?H*.62:H,sub=on(L,L.subs).at(-1),all=[...L.c,...L.c2||[],...(L.ov||[]).map(o=>o.v)].flat(),lo=Math.min(...all)-9,hi=Math.max(...all)+9,R=L.ov||L.subs||L.m?.some(m=>m.mg||m.t==='line')?(w<480?82:94):6,s=(w-R-6)/L.slots;
+ return{w,h,s,R,H,sub,sy:v=>H-8-(v-sub.lo)/(sub.hi-sub.lo)*(H-h-30),x:i=>6+s*(i+.5),y:p=>h-6-(p-lo)/(hi-lo)*(h-12),bw:Math.min(s*.62,64)}}
 const col=k=>`var(--${k})`;
 function candle(g,i,c,f){let[o,h,l,e]=c;
  if(f<1){const up=e>=o,p=up?[o,l,h,e]:[o,h,l,e],d=f*3,k=Math.min(2,Math.floor(d)),now=p[k]+(p[k+1]-p[k])*(d-k),seen=[...p.slice(0,k+1),now];h=Math.max(...seen);l=Math.min(...seen);e=now}
@@ -400,19 +476,30 @@ function mark(g,m){const e=g.w-g.R+6;
   return[`<rect x="${x}" y="${y}" width="${X-x}" height="${Y-y}" rx="6" fill="${col(m.k)}" fill-opacity=".16" stroke="${col(m.k)}" stroke-width="1.5" stroke-dasharray="6 4"/>`,m.mg?txt(e,(y+Y)/2+5,m.l,'start',g):txt(Math.min(x+4,g.w-100),m.d?Y+18:y-8,m.l,'start',g)]}
  if(m.t==='line')return[`<path d="M${g.x(m.a)} ${g.y(m.y)}H${m.b!=null?g.x(m.b):g.w-g.R}" stroke="${col(m.k)}" stroke-width="2" stroke-dasharray="7 5"/>`,txt(e,g.y(m.y)+5,m.l,'start',g)];
  if(m.t==='dots'){let s='';for(let i=m.a;i<=m.b;i+=.75)s+=`<circle cx="${g.x(i)}" cy="${g.y(m.y)+(Math.round(i/.75)%2?5:-3)}" r="6" fill="var(--sun)" stroke="var(--ink)" stroke-width="1.5"/>`;return['',s+txt(g.x(m.a),g.y(m.y)+26,'Stops hide here','start',g)]}
+ if(m.t==='sub')return['',`<circle cx="${g.x(m.x)}" cy="${g.sy(m.v)}" r="6" fill="none" stroke="var(--ink)" stroke-width="2.5"/>`+txt(g.x(m.x),g.sy(m.v)+(m.d?24:-13),m.l,'middle',g)];
  return m.r?['',txt(g.x(m.x)+g.bw/2+7,g.y(m.y)+5,m.l,'start',g)]:['',txt(g.x(m.x),g.y(m.y)+(m.d?20:-9),m.l,'middle',g)]}
 function txt(x,y,s,a){if(!s)return'';
  if(s.includes(' ')&&s==='Order block')return txt(x,y-8,'Order',a)+txt(x,y+9,'block',a);
  return`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`}
+function curves(g,a,Y,t){const n=Math.min(Math.floor(t+.001),a[0]?.v.length||0);if(n<1)return'';let y0=-99;
+ return a.map(o=>`<polyline points="${o.v.slice(0,n).map((v,i)=>g.x(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${col(o.k)}" stroke-width="${o.w||2.5}" stroke-linejoin="round"${o.da?' stroke-dasharray="6 5"':''}/>`).join('')
+ +a.filter(o=>o.l).map(o=>[Y(o.v[n-1])+5,o]).sort((p,q)=>p[0]-q[0]).map(([y,o])=>{y=y0=Math.max(y,y0+16);return txt(g.w-g.R+6,y,o.l,'start').replace('<text','<text style="fill:'+col(o.k)+'"')}).join('')}
+function panel(g,t){const u=g.sub;if(!u)return'';const e=g.w-g.R;let s=`<path d="M6 ${g.h+8}H${g.w}" stroke="var(--line)" stroke-width="2"/>`;
+ for(const v of u.lv||[])s+=`<path d="M6 ${g.sy(v)}H${e}" stroke="var(--soft)" stroke-width="1.5" stroke-dasharray="4 5"/>`;
+ if(u.bars)for(let i=0;i<Math.min(Math.floor(t+.001),u.bars.length);i++){const a=g.sy(0),b=g.sy(u.bars[i]);s+=`<rect x="${g.x(i)-g.bw/2}" y="${Math.min(a,b)}" width="${g.bw}" height="${Math.max(1,Math.abs(a-b))}" fill="${col(u.bars[i]<0?'down':'up')}" fill-opacity=".45"/>`}
+ s+=curves(g,u.lines,g.sy,t);if(!u.lines.some(x=>x.l))s+=(u.lv||[]).map(v=>txt(e+6,g.sy(v)+5,String(v),'start')).join('');
+ return s+txt(8,g.h+25,u.l,'start')}
 function draw(svg,L,t,ms){const g=geo(svg,L),M=ms.map(m=>mark(g,m));let s=M.map(m=>m[0]).join('');
  L.c.forEach((c,i)=>{const f=Math.min(1,t-i);if(f>0)s+=candle(g,i,c,f)});
  L.c2?.forEach((c,i)=>{const f=Math.min(1,t-i);if(f>0)s+=candle(g,i,c,f)});
+ s+=curves(g,on(L,L.ov),g.y,t)+panel(g,t);
  svg.innerHTML=s+M.map(m=>m[1]).join('');return g}
 
 let li=0,st=0,t=0,auto=false,slow=false,last=0,raf=0,wait=0,done=new Set;
 try{done=new Set(JSON.parse(localStorage.getItem('tp-done')||'[]'))}catch{}
 const HEAD={all:['Trading playground','Watch the price move, one small step at a time. Press Next when you understand.'],
  ict:['ICT, step by step','Five ideas that make ICT different: the magnet, the clock and the recipe. Finish the Lessons tab first if sweep, shift or gap are new words.'],
+ ind:['Indicators, made simple','Eight famous tools do only five jobs. Watch each line being calculated while the candles move.'],
  my:['My CRT + TBS indicator','See what the indicator is waiting for at each step. The black box shows the word you would read on its dashboard.']};
 const grp=()=>L.map((l,i)=>i).filter(i=>L[i].g===L[li].g);
 const cur=()=>L[li],end=()=>cur().st[st][0];
@@ -423,7 +510,7 @@ function arrive(){paint();if(auto){clearTimeout(wait);wait=setTimeout(()=>{if(st
 function run(){cancelAnimationFrame(raf);clearTimeout(wait);if(still)t=end();last=performance.now();raf=requestAnimationFrame(tick)}
 function go(n,re){st=n;const from=n?cur().st[n-1][0]:0;t=re?from:Math.min(Math.max(t,from),end());ui();paint();run()}
 function ui(){const l=cur();$('ttl').textContent=l.t;$('kid').textContent=l.kid;$('say').textContent=l.st[st][1];$('dash').hidden=!l.st[st][2];$('dash').textContent='Dashboard status: '+(l.st[st][2]||'');
- $('back').disabled=!st&&li===grp()[0];$('next').textContent=st<l.st.length-1?'Next':li<grp().at(-1)?'Next lesson':'Start again';
+ $('main').classList.toggle('tall',!!l.subs);$('back').disabled=!st&&li===grp()[0];$('next').textContent=st<l.st.length-1?'Next':li<grp().at(-1)?'Next lesson':'Start again';
  $('auto').setAttribute('aria-pressed',auto);$('auto').textContent=auto?'Pause':'Auto play';$('slow').setAttribute('aria-pressed',slow);
  $('dots').innerHTML=l.st.map((_,i)=>`<i class="${i<=st?'on':''}"></i>`).join('')}
 function nav(){const G=grp(),I=cur().g||'all';document.body.className='t-'+I;[...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===I));
